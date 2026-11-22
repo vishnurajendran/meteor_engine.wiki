@@ -23,6 +23,8 @@ Everything is in the root `CMakeLists.txt` (CMake 3.26+, C++20), plus `src/tools
 | Jolt Physics | v5.5.0 | static | Physics |
 | Lua | 5.4.7 (tarball) | static (`lua_static`) | Scripting |
 | sol2 | v3.3.0 | header-only | Lua binding |
+| RmlUi | 6.1 (release zip) | static | Game UI. FreeType font engine; samples, Lua bindings, SVG and Lottie off. Its GL3 renderer is compiled as an engine source |
+| FreeType | SFML's copy | static | Font rasterising for RmlUi. `cmake/FindFreetype.cmake` points RmlUi's `find_package(Freetype)` at SFML's target, so only one FreeType is linked |
 
 > **Floating versions**
 >

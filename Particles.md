@@ -11,12 +11,39 @@ User-facing guide: [Particles Guide](Guide-Particles). Threading: [Job System](J
 
 ```mermaid
 flowchart LR
-    E[MParticleEmitter<br/>onUpdate → simulate] --> AK[age + kill<br/>serial]
-    AK --> SP[spawn<br/>shape sampling + onSpawn]
-    SP --> M[modules in order<br/>may use MParallel::forEach]
-    M --> POOL[(particle pool<br/>std::vector&lt;SParticleData&gt;)]
-    POOL --> R[renderer.submitRenderItem<br/>sort → pack → upload]
-    R --> T[MTransparentStage<br/>one instanced draw]
+    E(["<b>MParticleEmitter</b><br/>onUpdate → simulate"]):::app
+
+    subgraph sim["Simulate — CPU"]
+        direction TB
+        AK["age + kill<br/><i>serial</i>"]:::step
+        SP["spawn<br/>shape sampling + onSpawn"]:::step
+        M["modules in order<br/><i>may use MParallel::forEach</i>"]:::hot
+        AK --> SP --> M
+    end
+
+    POOL[("<b>particle pool</b><br/>std::vector&lt;SParticleData&gt;")]:::data
+
+    subgraph draw["Draw — GPU"]
+        direction TB
+        R["renderer.submitRenderItem<br/>sort, pack, upload"]:::sub
+        T["<b>MTransparentStage</b><br/>one instanced draw"]:::sub
+        R --> T
+    end
+
+    E --> sim
+    M <--> POOL
+    POOL --> R
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style sim fill:transparent,stroke:#bf8700,stroke-dasharray:4 3
+    style draw fill:transparent,stroke:#3fa75a,stroke-dasharray:4 3
 ```
 
 ## Data

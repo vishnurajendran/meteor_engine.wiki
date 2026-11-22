@@ -1,5 +1,5 @@
 
-Back to [Home](Home) · Prev: [Settings and Project Files](Settings-and-Project-Files) · Next: [Player and Publishing](Player-and-Publishing)
+Back to [Home](Home) · Prev: [Settings and Project Files](Settings-and-Project-Files) · Next: [Debugging Tools](Debugging-Tools)
 
 Code: `src/editor/`. User-facing guide: [Editor Guide](Guide-Editor).
 
@@ -37,7 +37,7 @@ EDITOR_REGISTER_SUBWINDOW("Memory", "Window/Debug/Memory", MEditorMemoryWindow) 
 
 | Window | Class | Highlights |
 |---|---|---|
-| Scene | `MEditorSceneViewWindow` | Renders the pipeline into an `sf::RenderTexture`; fly camera; click-select; ImGuizmo handles; toolbar (translate/rotate/scale, local/world, gizmo visibility, buffer debug view); FPS and scene info overlays; drag-and-drop asset spawning |
+| Scene | `MEditorSceneViewWindow` | Renders the pipeline into an `sf::RenderTexture`; fly camera; click-select; ImGuizmo handles; toolbar (translate/rotate/scale, local/world, gizmo visibility, buffer view, UI Debugger during Play); **game UI viewport host during Play** (mouse and keys go to the UI and `SInput`, cursor lock, Escape unlocks); FPS and scene info overlays; drag-and-drop asset spawning |
 | Hierarchy | `MEditorHierarchyWindow` | Tree with per-type icons, search, inline rename, drag to reparent/reorder, context menu (enable/disable, rename, duplicate, Add ▸, create empty child, delete), **+** create button, composition instances tinted blue |
 | Inspector | `MEditorInspectorWindow` | Entity → inspector drawer for its type; asset → `MAssetInspector` |
 | Assets | `MEditorAssetWindow` | Sources panel, folder tree, breadcrumbs, grid/list views with thumbnails, search, Create menu (templates), new folder, rename/delete with confirmation, show in explorer, copy path, double-click to open, drag source (into scene/hierarchy/inspector), drop target (entity → new composition) |
@@ -162,6 +162,8 @@ Double-clicking a script opens **VS Code** with the project as workspace (falls 
 - **Thumbnails, templates, hot reload**: [Asset System](Asset-System#editor-only-features).
 - **Duplicate** (`MEntityDuplicator`): round-trips the subtree through scene XML, inserts after the original with a unique name.
 - **Cut / Copy / Paste** (`MEntityClipboard`, `editor_utils/entity_clipboard.*`): built on the two halves of the duplicator. Copy puts the entity's scene XML on the **system clipboard** (so it pastes into another editor instance); paste builds entities from it (also in the hierarchy's right-click menu). Cut only deletes the source once a paste succeeds, and only if the clipboard still holds what was cut.
+- **UI asset creators** (`editorassetmanager/ui_asset_creators.*`): Create → UI Widget (folder with `.muia`, `.rml`, `.rcss`, `WidgetBehaviour` script), Create → UI → Structure / Style Sheet. **UI asset inspectors** (`asset_inspector_ui.cpp`): widget parts and Save, structure's nested widgets and Convert paths to GUIDs, font family/weight/preview and import settings — [UI](UI#editor-support).
+- **Debugging tools** — buffer views, Profiler and Memory windows, UI debugger: [Debugging Tools](Debugging-Tools).
 - **Mesh entity swapper** (`editor_utils/mesh_entity_swapper.*`): after a model's `importAs` changes, offers to swap scene entities for the matching mesh entity type, keeping name, parent, transform, material slots, script and children.
 - **Asset drop spawner**: static mesh → `MStaticMeshEntity`, skeletal mesh → `MSkeletalMeshEntity`, audio → `MAudioSource`, `.comp` → instance.
 - **Publishing**: File → Publish Game… → [Player and Publishing](Player-and-Publishing#publishing-from-the-editor).

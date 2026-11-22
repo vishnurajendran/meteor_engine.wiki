@@ -52,14 +52,32 @@ Field changes go straight to the live body through each field's on-change callba
 ## Who moves whom
 
 ```mermaid
-flowchart TB
-    subgraph edit[Editor, not simulating]
-        E1[Entity transform] -->|onUpdate: setPositionAndRotation| B1[Jolt body]
+flowchart LR
+    subgraph edit["Editor, not simulating — entity drives body"]
+        direction LR
+        E1["Entity transform"]:::core
+        B1["Jolt body"]:::ext
+        E1 -->|"onUpdate<br/>setPositionAndRotation"| B1
     end
-    subgraph play[Simulating]
-        B2[Jolt body steps] -->|onPhysicsStepped:<br/>snapshot prev/curr pose| S[pose history]
-        S -->|onPhysicsInterpolate alpha:<br/>mix / slerp| E2[Entity transform]
+    subgraph play["Simulating — body drives entity"]
+        direction LR
+        B2["Jolt body steps"]:::ext
+        S[("pose history<br/>prev / curr")]:::data
+        E2["Entity transform"]:::core
+        B2 -->|"onPhysicsStepped<br/>snapshot"| S
+        S -->|"onPhysicsInterpolate(alpha)<br/>mix / slerp"| E2
     end
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style edit fill:transparent,stroke:#4a90d9,stroke-dasharray:4 3
+    style play fill:transparent,stroke:#3fa75a,stroke-width:1.5px
 ```
 
 - **Not simulating:** the entity drives the body, so bodies follow edits in the editor.

@@ -44,6 +44,8 @@ meteor_engine/
 | `engine/3d/model/` | `MModelAssetImporter`, `SModelImportSettings` — one importer for every model file | [Animation](Animation#importing-models) |
 | `engine/3d/staticmesh/` | Static mesh asset (Assimp) and entity | [Rendering](Rendering) |
 | `engine/3d/skeletal/` | Skeleton, clips, skeletal mesh / clip assets, loader, skeletal mesh / bone socket / bone control entities | [Animation](Animation) |
+| `engine/ui/` | Game UI: `MViewportSubsystem`, `MViewport`, widget/element handles, UI assets, RmlUi interfaces, `MUIRenderStage` | [UI](UI) |
+| `engine/font/` | `MFontAsset` and its importer | [UI](UI#styles-and-fonts) |
 | `engine/animation/` | `MAnimationSubsystem`, playback, pose evaluation, bone binding, bone modifiers, GPU/CPU skinning | [Animation](Animation) |
 | `engine/camera/` | Camera entity, `MViewManagement` | [Rendering](Rendering) |
 | `engine/lighting/` | Light entities (ambient, directional, point, spot) | [Rendering](Rendering) |

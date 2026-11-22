@@ -21,10 +21,12 @@ Only `name` is required. → [Settings and Project Files](Settings-and-Project-F
     <filterMin>Linear</filterMin><filterMag>Linear</filterMag>
     <wrapS>Repeat</wrapS><wrapT>Repeat</wrapT>
     <maxSize>0</maxSize><compression>None</compression>   <!-- None | DXT1 | DXT5 -->
+    <srgb>true</srgb>
+    <type>default</type>   <!-- default | ui (premultiplied alpha, no sRGB decode, for game UI) -->
   </textureImport>
 </asset_id>
 ```
-Audio clips use `<audioclip><preload>true</preload></audioclip>` and model files `<meshImport>` with `importAs` (`Auto`/`StaticMesh`/`SkeletalMesh`/`AnimationOnly`), `scaleFactor`, `pivot` (`FileOrigin`/`Center`/`BottomCenter`, or the older `0`/`1`/`2`), `maxBoneInfluences` (0 = all) and `sampleRate` ([Animation](Animation#import-settings)) in the same document (written by `save()`). Folders also get `.meta` files. → [Asset System](Asset-System#guids-and-meta-files)
+Audio clips use `<audioclip><preload>true</preload></audioclip>`, fonts `<fontImport><familyOverride/><fallback>false</fallback></fontImport>`, and model files `<meshImport>` with `importAs` (`Auto`/`StaticMesh`/`SkeletalMesh`/`AnimationOnly`), `scaleFactor`, `pivot` (`FileOrigin`/`Center`/`BottomCenter`, or the older `0`/`1`/`2`), `maxBoneInfluences` (0 = all) and `sampleRate` ([Animation](Animation#import-settings)) in the same document (written by `save()`). Folders also get `.meta` files. → [Asset System](Asset-System#guids-and-meta-files)
 
 ## Scene (.scml)
 ```xml
@@ -131,6 +133,16 @@ Property `type` uses the shader property type names. Non-texture properties with
   <back   src="guid:…"/>  <front src="guid:…"/>
 </cubemap>
 ```
+
+## UI widget (.muia)
+```xml
+<widget version="1" tickWhenPaused="true">
+    <structure>guid:...</structure>     <!-- .rml -->
+    <style>guid:...</style>             <!-- .rcss, one or more, applied in order -->
+    <behaviour>guid:...</behaviour>     <!-- optional .lua extending WidgetBehaviour -->
+</widget>
+```
+Paths are accepted when reading and rewritten as GUIDs on save. `.rml` and `.rcss` are RmlUi's own formats; a `.rml` may nest widgets with `<widget src="guid:..." id="name"/>`. → [UI](UI)
 
 ## Lua script (.lua)
 ```lua

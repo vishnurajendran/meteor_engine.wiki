@@ -12,21 +12,38 @@ OpenGL 4.6 core through GLEW, with an SFML window and context. Shaders use `GL_A
 ## Overview
 
 ```mermaid
-flowchart LR
-    D[IMeteorDrawable] -- submitRenderItem --> Q[MRenderQueue]
-    Q -- collectAll --> P[preRender<br/>collect, frustum cull,<br/>split opaque / transparent]
-    P --> C[Clear 0]
-    C --> PP[Prepass 100]
-    PP --> SH[Shadow 200]
-    SH --> SK[Skyboxes 300]
-    SK --> O[Opaque 1000]
-    O --> L[Lighting 4000]
-    L --> R[Resolve 4100]
-    R --> PO[Post: opaque 4200]
-    PO --> T[Transparent 4500]
-    T --> PE[Post: final 6000]
-    PE --> CO[Composite 8000]
-    CO --> G[Gizmos 8500 — editor]
+flowchart TB
+    D["<b>IMeteorDrawable</b>"]:::core -->|submitRenderItem| Q[("<b>MRenderQueue</b>")]:::data
+    Q -->|collectAll| P{{"<b>preRender</b><br/>collect, frustum cull,<br/>split opaque / transparent"}}:::app
+
+    subgraph geo["Geometry"]
+        direction LR
+        C["Clear<br/><i>0</i>"]:::step --> PP["Prepass<br/><i>100</i>"]:::sub --> SH["Shadow<br/><i>200</i>"]:::sub --> SK["Skyboxes<br/><i>300</i>"]:::sub --> O["Opaque<br/><i>1000</i>"]:::sub
+    end
+    subgraph light["Lighting"]
+        direction LR
+        L["Lighting<br/><i>4000</i>"]:::hot --> R["Resolve<br/><i>4100</i>"]:::sub --> PO["Post: opaque<br/><i>4200</i>"]:::sub
+    end
+    subgraph final["Transparency and output"]
+        direction LR
+        T["Transparent<br/><i>4500</i>"]:::sub --> PE["Post: final<br/><i>6000</i>"]:::sub --> CO["Composite<br/><i>8000</i>"]:::app --> G["Gizmos<br/><i>8500, editor</i>"]:::editor --> UIS["Game UI<br/><i>8600</i>"]:::hot
+    end
+
+    P --> C
+    O --> L
+    PO --> T
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style geo fill:transparent,stroke:#3fa75a,stroke-dasharray:4 3
+    style light fill:transparent,stroke:#bf8700,stroke-dasharray:4 3
+    style final fill:transparent,stroke:#4a90d9,stroke-dasharray:4 3
 ```
 
 ## Colour space
@@ -136,15 +153,16 @@ Other buffer types: `SRenderBuffer` (the final target: SFML window or the editor
 | 4200 `RS_PostOpaque` | `MPostProcessOpaqueStage` | `BUFFER_SCENE` | Post effects that must only see opaque surfaces (SSAO) |
 | 4500 `RS_Transparent` | `MTransparentStage` | `BUFFER_SCENE` | Transparent items, sorted back to front, **forward lit**, blended — see [Transparents](#transparents) |
 | 6000 `RS_PostProcessing` | `MPostProcessStage` | `BUFFER_SCENE` | Post effects on the finished image (fog, DOF, bloom, FXAA, vignette) |
-| 7000 `RS_UserInterface` | — | — | Reserved for game UI (after post, so it isn't bloomed) |
+| 7000 `RS_UserInterface` | — | — | Reserved for UI drawn into the HDR scene (world-space panels, later) |
 | 8000 `RS_Composite` | `MCompositeStage` | render target | Encodes `BUFFER_SCENE` to sRGB (or combines opaque × lights directly in pipelines without a resolve), or draws a debug view; copies the prepass depth into the target |
 | 8500 | `MGizmoStage` (editor) | render target | Draws gizmos and icons, depth-tested against the scene |
+| 8600 | `MUIRenderStage` | render target | Screen-space game UI (RmlUi) over the final sRGB image. Only in pipelines that show a viewport (player window, editor scene pipeline) — [UI](UI#the-frame) |
 
 > **What kind of renderer is this?**
 >
 > A **hybrid deferred** renderer. Opaque geometry is drawn twice (prepass for depth/normal/surface, opaque pass for albedo/emission); all lighting is then one fullscreen pass over those buffers, so the cost of lights no longer scales with the number of meshes. Transparents can't go through the buffers (one surface per pixel), so they are forward lit with the same lighting function.
 
-**Debug views** (scene-view dropdown → `MCompositeStage::debugView`, `EBufferDebugView`): Final, Scene (HDR before encode), Opaque (albedo), Lighting, Depth, Light mask, Normals, Surface, Emission.
+**Debug views** (scene-view dropdown → `MCompositeStage::debugView`, `EBufferDebugView`): Final, Scene (HDR before encode), Opaque (albedo), Lighting, Depth, Light mask, Normals, Surface, Emission. What each shows and how to add one: [Debugging Tools](Debugging-Tools#buffer-views).
 
 ### Adding a render stage
 
@@ -205,9 +223,26 @@ Code: `render-pipeline/postprocess/`, `stages/postprocess/`, entity `engine/post
 
 ```mermaid
 flowchart LR
-    E[MPostProcessStackEntity<br/>in the scene] -- edits / saves --> S[MPostProcessStack<br/>pipeline attachment]
-    S --> A[MPostProcessOpaqueStage 4200<br/>BeforeTransparent: SSAO]
-    S --> B[MPostProcessStage 6000<br/>AfterTransparent: fog, DOF, bloom, FXAA, vignette]
+    E["<b>MPostProcessStackEntity</b><br/>in the scene"]:::core
+    S[("<b>MPostProcessStack</b><br/>pipeline attachment")]:::data
+    subgraph stages["Post-process stages"]
+        direction TB
+        A["<b>MPostProcessOpaqueStage</b> · 4200<br/>BeforeTransparent<br/><i>SSAO</i>"]:::sub
+        B["<b>MPostProcessStage</b> · 6000<br/>AfterTransparent<br/><i>fog, DOF, bloom, FXAA, vignette</i>"]:::sub
+    end
+    E -->|edits / saves| S
+    S --> A
+    S --> B
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style stages fill:transparent,stroke:#3fa75a,stroke-dasharray:4 3
 ```
 
 - **`MPostProcessStack`** (attachment of the main pipeline) owns the effects and their settings. One effect per type, sorted by `(slot, order)`.

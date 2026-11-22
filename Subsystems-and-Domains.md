@@ -44,6 +44,7 @@ auto* physics = MEngineSubsystemRegistry::getSubsystem<IPhysicsEngineSubsystem>(
 | `IAudioEngineSubsystem` | `MMiniAudioEngineSubsystem` | same |
 | `IPhysicsEngineSubsystem` | `MJoltPhysicsEngine` | same |
 | `MAnimationSubsystem` | same (instance pool, poses, skinning; `update()` called by the app, [Animation](Animation)) | same |
+| `MViewportSubsystem` | same (game UI; the Scene view hosts the viewport during Play, [UI](UI)) | same (the window hosts it) |
 | `MEngineDomainSubsystem` | same (2 domains during Play) | same (1 domain) |
 | `IScriptingEngineSubsystem` | `MLuaScriptingEngineSubsystem` | same |
 | `MSceneManager` | `MEditorSceneManager` | `MSceneManager` |
@@ -70,18 +71,28 @@ DOMAIN_0  ← default: created at init. The editor's sandbox, or the game itself
 
 ```mermaid
 sequenceDiagram
-    participant U as User
+    autonumber
+    actor U as User
     participant SM as Simulation manager
     participant D as Domain stack
     participant S as Scene manager
+
+    rect rgba(63, 167, 90, 0.12)
+    Note over U,S: Play
     U->>SM: Play
     SM->>S: save scene snapshot to .engine_data/temp
     SM->>D: addNewDomain() → DOMAIN_1 (fresh Lua VM)
-    SM->>S: close scene, load snapshot (scripts instantiate in DOMAIN_1)
+    SM->>S: close scene, load snapshot
+    Note right of S: scripts instantiate in DOMAIN_1
+    end
+
+    rect rgba(212, 84, 79, 0.12)
+    Note over U,S: Stop
     U->>SM: Stop
-    SM->>S: close scene (onStop, instances released into DOMAIN_1)
-    SM->>S: reload snapshot, restore original scene path, delete snapshot
+    SM->>S: close scene (onStop, instances released)
+    SM->>S: reload snapshot, restore path, delete snapshot
     SM->>D: removeTopDomain() → DOMAIN_1 destroyed
+    end
 ```
 
 Why it matters:

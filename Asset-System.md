@@ -7,10 +7,28 @@ Code: `src/core/engine/assetmanagement/` (core), `src/editor/editorassetmanager/
 
 ```mermaid
 flowchart LR
-    SRC[IAssetSource<br/>where bytes come from] --> MGR[Asset manager<br/>path → MAsset*, GUID → MAsset*]
-    IMP[Importers<br/>by file extension] --> MGR
-    MGR --> H[TAssetHandle / TAssetRef<br/>resolve by GUID]
-    H --> USE[Entities, materials, scripts]
+    subgraph inputs["Where assets come from"]
+        direction TB
+        SRC[("<b>IAssetSource</b><br/>folder, routed folders,<br/>package")]:::data
+        IMP{{"<b>Importers</b><br/>chosen by extension"}}:::core
+    end
+    MGR["<b>Asset manager</b><br/>path → MAsset*<br/>GUID → MAsset*"]:::app
+    H["<b>TAssetHandle / TAssetRef</b><br/>resolve by GUID,<br/>fall back to path"]:::core
+    USE(["Entities, materials,<br/>scripts"]):::sub
+
+    SRC -->|bytes| MGR
+    IMP -->|create MAsset| MGR
+    MGR --> H --> USE
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style inputs fill:transparent,stroke:#e0952a,stroke-dasharray:4 3
 ```
 
 | Term | Meaning |
@@ -46,13 +64,17 @@ public:
 | `.scml` | `MSceneAsset` | `MSceneAssetImporter` | scene |
 | `.mesl` | `MShaderAsset` | `MShaderAssetImporter` | graphics/shader |
 | `.material` | `MMaterialAsset` (deferred) | `MMaterialAsserImporter` | graphics/material |
-| `.png .jpg .jpeg` | `MTextureAsset` | `MTextureAssetImporter` | texture |
+| `.png .jpg .jpeg` | `MTextureAsset` (type `default` or `ui`) | `MTextureAssetImporter` | texture |
 | `.skybox` | `MCubemapAsset` (deferred) | `MCubemapAssetImporter` | skybox |
 | `.gltf .glb .obj .fbx` | `MStaticMeshAsset`, `MSkeletalMeshAsset` or `MAnimClipAsset` (by `importAs`) | `MModelAssetImporter` | 3d/model |
 | `.wav .mp3 .flac` | `MAudioClipAsset` | `MAudioAssetImporter` | audio |
 | `.lua` | `MLuaScriptAsset` | `MLuaScriptAssetImporter` | scripting |
 | `.comp` | `MCompositionAsset` | `MCompositionAssetImporter` | composition |
 | `.txt` | `MTextAsset` | `MTextAssetImporter` | assetmanagement |
+| `.rml` | `MUIStructureAsset` | `MUIStructureAssetImporter` | ui/assets |
+| `.rcss` | `MUIStyleAsset` | `MUIStyleAssetImporter` | ui/assets |
+| `.muia` | `MUIWidgetAsset` (deferred) | `MUIWidgetAssetImporter` | ui/assets |
+| `.ttf .otf` | `MFontAsset` | `MFontAssetImporter` | font |
 
 > **Mesh formats**
 >

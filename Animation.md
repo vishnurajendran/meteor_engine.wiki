@@ -1,5 +1,5 @@
 
-Back to [Home](Home) · Prev: [Job System](Job-System) · User guide: [Animation Guide](Guide-Animation)
+Back to [Home](Home) · Prev: [Job System](Job-System) · Next: [UI](UI) · User guide: [Animation Guide](Guide-Animation)
 
 Skeletal animation landed in **November 2026** (PR #27). It covers importing rigged models and animation-only files, playing and crossfading clips, culling, bone sockets and bone controls (look-at), a scriptable pose hook, and skinning on the GPU (compute shader) with a CPU fallback.
 
@@ -17,18 +17,57 @@ Code lives in two places:
 
 ```mermaid
 flowchart LR
-    F[.gltf / .glb / .fbx / .obj] --> I[MModelAssetImporter<br/>reads importAs from .meta]
-    I -->|StaticMesh| SM[MStaticMeshAsset]
-    I -->|SkeletalMesh| SK[MSkeletalMeshAsset<br/>meshes + skeleton + clips]
-    I -->|AnimationOnly| AC[MAnimClipAsset<br/>clips only]
-    SK --> E[MSkeletalMeshEntity]
+    subgraph import["Import — once per file"]
+        direction TB
+        F[/".gltf .glb .fbx .obj"/]:::data
+        I{{"<b>MModelAssetImporter</b><br/>importAs from .meta"}}:::core
+        SM["MStaticMeshAsset"]:::data
+        SK["<b>MSkeletalMeshAsset</b><br/>meshes, skeleton, clips"]:::data
+        AC["<b>MAnimClipAsset</b><br/>clips only"]:::data
+        F --> I
+        I -->|StaticMesh| SM
+        I -->|SkeletalMesh| SK
+        I -->|AnimationOnly| AC
+    end
+
+    subgraph scene["Scene"]
+        direction TB
+        E["<b>MSkeletalMeshEntity</b><br/>playback, clip table"]:::core
+        SOC["MBoneSocketEntity"]:::core
+        CTL["MBoneControlEntity"]:::core
+        E --- SOC
+        E --- CTL
+    end
+
+    subgraph frame["MAnimationSubsystem — every frame"]
+        direction TB
+        P["1 · advance clips, cull<br/><i>main thread</i>"]:::step
+        J["2 · sample + blend poses<br/><i>MParallel::forEach</i>"]:::hot
+        M["3 · bone modifiers<br/>+ onPostAnimate"]:::step
+        W["4 · re-walk edited bones"]:::step
+        S["5 · bone sockets"]:::step
+        K["6 · skinning<br/>GPU compute / CPU"]:::hot
+        P --> J --> M --> W --> S --> K
+    end
+
+    R(["Render pipeline<br/>draws skinned buffer"]):::app
+
+    SK --> E
     AC -. animation source .-> E
-    E -->|handle| AS[MAnimationSubsystem<br/>instance pool]
-    AS --> J[pose jobs<br/>MParallel::forEach]
-    J --> MOD[bone modifiers<br/>+ onPostAnimate]
-    MOD --> SO[bone sockets]
-    SO --> SKN[skinning backend<br/>GPU compute / CPU]
-    SKN --> R[render pipeline draws<br/>the skinned buffer]
+    E -->|instance handle| P
+    K --> R
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style import fill:transparent,stroke:#e0952a,stroke-dasharray:4 3
+    style scene fill:transparent,stroke:#4a90d9,stroke-dasharray:4 3
+    style frame fill:transparent,stroke:#3fa75a,stroke-width:1.5px
 ```
 
 ## Importing models

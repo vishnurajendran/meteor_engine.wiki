@@ -15,6 +15,7 @@ Back to [Home](Home) · Prev: [Conventions and Style](Conventions-and-Style)
 | **Bind pose** | The pose a skeletal mesh was modelled (skinned) in; vertices are stored in bind space |
 | **Bone control** | `MBoneControlEntity`: an entity that drives a bone's rotation (copy or look-at) ([Animation](Animation#mbonecontrolentity--an-entity-drives-a-bone)) |
 | **Bone socket** | `MBoneSocketEntity`: an entity that follows a bone, so children (weapons, hitboxes) attach to it |
+| **Buffer view** | Scene-view mode that shows one render buffer instead of the final image ([Debugging Tools](Debugging-Tools#buffer-views)) |
 | **Build id** | Random GUID shared by a published `.manifest` and its paks |
 | **Cascade** | One depth slice of the directional light's shadow; each has its own 2048² map ([Rendering](Rendering#shadows)) |
 | **Chunk** | A slice of a `MParallel::forEach` range run as one job-system task |
@@ -24,6 +25,7 @@ Back to [Home](Home) · Prev: [Conventions and Style](Conventions-and-Style)
 | **Composition** | A `.comp` prefab asset; an **instance** is an entity linked to one ([Compositions (Prefabs)](Compositions-Prefabs)) |
 | **Compute shader** | `MComputeShader`: a `.mesl` with a `#COMPUTE_PASS`, dispatched by code (skinning) |
 | **Core asset** | Engine file stored in a package by name, without meta (shader includes, Lua modules) |
+| **Cursor lock** | `ECursorState.Locked`: cursor hidden and held at the viewport centre; mouse delta keeps reporting |
 | **Curve / Gradient** | `SCurve` / `SGradient`: keyed float / colour over 0..1, linearly interpolated ([Core Foundations](Core-Foundations#curves-and-gradients)) |
 | **Cutout** | Alpha test: pixels below `_cutoutThreshold` are discarded in every pass, shadows included |
 | **Deferred load** | Second loading pass for assets that depend on others (materials, cubemaps) |
@@ -49,6 +51,7 @@ Back to [Home](Home) · Prev: [Conventions and Style](Conventions-and-Style)
 | **MeteorPlayer** | The runtime that runs games |
 | **`mnew<T>`** | Creates an MObject in the memory subsystem's pools; pair with `delete`/`mdelete` |
 | **Model space** | Relative to the skeletal mesh entity (the skeleton's root offset applied) |
+| **`.muia`** | UI widget asset: a structure (`.rml`), styles (`.rcss`) and an optional behaviour ([UI](UI)) |
 | **Page** | 8 KB block of a memory region, owned by one type pool and cut into equal slots |
 | **Pak** | `NN.pak` — a data file of a published game |
 | **Particle emitter** | `MParticleEmitter`: entity that spawns, simulates and draws particles ([Particles](Particles)) |
@@ -58,11 +61,13 @@ Back to [Home](Home) · Prev: [Conventions and Style](Conventions-and-Style)
 | **Pose** | Every bone's transform at one moment; evaluated per frame in `MAnimationSubsystem` |
 | **Post-process effect / stack** | A fullscreen pass on the HDR image (`MPostProcessEffect`); the stack is the pipeline's ordered set of them, edited through `MPostProcessStackEntity` |
 | **Prepass** | First geometry pass: writes depth, normals and surface data that lighting and post effects read |
+| **RCSS / RML** | RmlUi's CSS-like style sheets and HTML-like documents |
 | **Region** | 16 MB block the page allocator requests from the OS; never moves |
 | **Render item** | `SRenderItem` — one draw's geometry, transform, material and bounds |
 | **Render mode** | Material setting: Opaque (deferred path) or Transparent (forward, blended) |
 | **Render stage** | One pass of the pipeline, ordered by sorting number |
 | **Resolve** | Stage combining albedo × light + emission into `BUFFER_SCENE` |
+| **RmlUi** | The UI library behind Meteor's game UI |
 | **Script refresh** | The editor recompiling all scripts after any script changes |
 | **Simulating** | Scripts, physics and audio are live (editor Play, or always in the player) |
 | **Sub-shader** | `.mesl` with a `base` attribute that only provides vertex/fragment functions |
@@ -71,3 +76,6 @@ Back to [Home](Home) · Prev: [Conventions and Style](Conventions-and-Style)
 | **Swap-and-pop** | O(1) removal by moving the last element into the hole |
 | **Transparent stage** | Forward-lit, back-to-front pass that blends transparent items into `BUFFER_SCENE` |
 | **Type pool** | `MTypePool`: the allocator for one MObject class |
+| **Viewport (UI)** | `MViewport`: a screen surface UI widgets are added to; the player window, or the Scene view during Play |
+| **Widget** | A live UI element subtree with a behaviour, created from a `.muia` (`MUIWidget`) |
+| **WidgetBehaviour** | Lua base class for UI widget scripts |

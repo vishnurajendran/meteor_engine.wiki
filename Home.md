@@ -6,28 +6,28 @@ This wiki is both the **getting-started guide** and the **tech bible**: how to b
 
 > **Still experimental**
 >
-> Breaking changes are expected, and some systems a typical game needs (mouse/gamepad input, game UI) are missing or unmerged. See the [Roadmap](Roadmap).
+> Breaking changes are expected, and some systems a typical game needs (gamepad input, input mapping, a character controller) are still missing. See the [Roadmap](Roadmap).
 
 ![Meteorite editor](https://i.postimg.cc/BnStPZv6/Screenshot-2026-11-10-005517.png)
 
 ## Where things stand (November 2026)
 
-Editor, player, rendering, particles, physics, audio, Lua scripting, compositions (prefabs), publishing and — new this month — **skeletal animation** all work end to end on `master`. November also brought the rebuilt render pipeline (prepass + fullscreen lighting, linear HDR, transparents, cascaded shadows, post-processing, sprites), the job system, compute shaders and a standalone profiler window. Game UI (RmlUi) is in progress on the `ui` branch.
+Editor, player, rendering, particles, physics, audio, Lua scripting, compositions (prefabs), publishing and — new this month — **skeletal animation** and **game UI** (RmlUi) with **mouse input** all work end to end on `master`. November also brought the rebuilt render pipeline (prepass + fullscreen lighting, linear HDR, transparents, cascaded shadows, post-processing, sprites), the job system, compute shaders and a standalone profiler window.
 
 | Area | Status |
 |---|---|
-| Editor (Meteorite) | Yes: Docking UI, scene view + gizmos, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, play mode, hot reload, templates, compositions, publishing |
+| Editor (Meteorite) | Yes: Docking UI, scene view + gizmos + buffer views, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, UI debugger, play mode, hot reload, templates, compositions, publishing |
 | Rendering | Yes: Hybrid deferred pipeline, linear HDR, ambient/directional/point/spot lights (32 in view), cascaded + cached shadows, normal maps, emission, cutout, transparents, post-processing (SSAO, fog + volumetrics, DOF, bloom, FXAA, vignette), sprites, procedural + cubemap skies, `.mesl` draw and compute shaders; missing: tonemapping, PBR |
 | Animation | Yes: Skeletal meshes, animation-only files, crossfades, culling modes, bone sockets, bone controls (look-at), `onPostAnimate` pose hook, GPU compute skinning with CPU fallback, edit-mode preview; missing: state machine, blend trees, root motion, retargeting, IK |
 | Particles | Yes: CPU-simulated, GPU-instanced emitters, 6 shapes, modules, sprite and mesh renderers, curve/gradient editors, multithreaded modules; missing: timed bursts / looping, collisions, GPU simulation |
 | Physics (Jolt) | Yes: 6 shapes, static/dynamic/kinematic, layers + matrix, triggers, collision events, forces, raycasts (C++); missing: compound shapes, joints, character controller |
 | Audio (miniaudio) | Yes: 2D/3D sources, listener, streaming/preload, Doppler; missing: mixer, effects |
-| Scripting (Lua 5.4) | Yes: Behaviours, lifecycle + physics + animation callbacks, `import`, casting, per-entity tuning, generated bindings + VS Code autocomplete |
+| Scripting (Lua 5.4) | Yes: Behaviours and widget behaviours, lifecycle + physics + animation + UI callbacks, `import`, casting, per-entity tuning, generated bindings + VS Code autocomplete |
 | Assets | Yes: GUID `.meta` references, importers, hot reload, dependency rebuilds, one model importer with Static / Skeletal / Animation-only modes |
 | Prefabs | Yes: Compositions (`.comp`) with sync/modified/out-of-date tracking |
 | Publishing | Yes: Packaged builds (`.manifest` + `.pak`), lazy loading, embedded read-only settings, player settings incl. fullscreen |
-| Input | Partial: Keyboard only on `master` |
-| Game UI | In progress: RmlUi-based UI on the `ui` branch, not merged |
+| Input | Yes: Keyboard, mouse (position, delta, buttons, wheel), cursor visibility and lock, UI-consumption queries; missing: gamepads, action mapping |
+| Game UI (RmlUi) | Yes: `.muia` widgets (`.rml` + `.rcss` + Lua `WidgetBehaviour`), nested widgets, events, fonts, z-ordered layers, hot reload, pause-friendly, UI debugger; missing: world-space UI, multiple viewports |
 | Plugins, networking | No: Not started |
 
 Full lists: [Features](Features) · [Roadmap](Roadmap).
@@ -56,6 +56,7 @@ Details, options and troubleshooting: **[Getting Started](Getting-Started)**.
 - [Publishing Guide](Guide-Publishing) — shipping a build
 - [Particles Guide](Guide-Particles) — fire, smoke, sparks
 - [Animation Guide](Guide-Animation) — importing characters, playing clips, sockets, look-at
+- [UI Guide](Guide-UI) — HUDs and menus with widgets
 
 ## Tech bible — how the engine is built
 
@@ -78,15 +79,17 @@ If you are new to the code, read the first three in order, then jump to whatever
 - [Rendering](Rendering) — pipeline, stages, lighting, shadows, transparents, post-processing, sprites, shaders, materials
 - [Animation](Animation) — skeletal meshes, clips, playback, sockets, bone controls, skinning
 - [Particles](Particles) — emitters, modules, instanced particle rendering
+- [UI](UI) — RmlUi game UI: widgets, viewports, behaviours, fonts
 - [Physics](Physics) — Jolt integration, bodies, layers, contacts, raycasts
 - [Audio](Audio) — miniaudio integration, sources, listeners, clips
 - [Scripting](Scripting) — Lua runtime, classes, import, bindings, the generator
 - [Compositions (Prefabs)](Compositions-Prefabs) — `.comp` assets and instances
-- [Input](Input) — keyboard input
+- [Input](Input) — keyboard, mouse and cursor
 - [Settings and Project Files](Settings-and-Project-Files) — engine, editor, player, physics settings; `.mtproj`
 
 **Applications and tooling**
 - [Editor (Meteorite)](Editor-Meteorite) — windows, layouts, inspectors, menus, play mode, project management
+- [Debugging Tools](Debugging-Tools) — buffer views, Profiler window, Memory window, UI debugger
 - [Player and Publishing](Player-and-Publishing) — packaging, the `.manifest`/`.pak` format, lazy loading
 - [Tools](Tools) — Lua binding generator, project launcher
 - [Build System](Build-System) — CMake, dependencies, code generation, output layout
@@ -104,6 +107,7 @@ If you are new to the code, read the first three in order, then jump to whatever
 | Rendering | OpenGL 4.6, GLEW, GLM, stb |
 | Windowing / input | SFML 3 |
 | Editor UI | Dear ImGui (docking), ImGui-SFML, ImGuizmo, ImGuiFileDialog |
+| Game UI | RmlUi 6.1 (FreeType from SFML) |
 | Physics | Jolt Physics 5.5 |
 | Audio | miniaudio 0.11 |
 | Scripting | Lua 5.4 + sol2 3.3 |
@@ -116,4 +120,4 @@ If you are new to the code, read the first three in order, then jump to whatever
 
 Meteor is primarily a **learning and experimentation** project, focused on a modular rendering architecture, clean separation between engine and editor, a scalable asset pipeline and a tooling-first workflow. Performance and memory use are not fully optimised yet, and APIs change as systems are rewritten.
 
-*This wiki documents `master` as of 22 November 2026 (after PR #27, skeletal animation).*
+*This wiki documents `master` as of 22 November 2026 (after PR #28, game UI).*

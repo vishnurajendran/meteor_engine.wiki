@@ -13,12 +13,14 @@ A **scene** (`MScene`) is a tree of **spatial entities** (`MSpatialEntity`). The
 
 ## Scene manager
 
-`MSceneManager` is an engine subsystem, registered under its own type (`MEditorSceneManager` in the editor). Reach it with `MEngineSubsystemRegistry::getSubsystem<MSceneManager>()`; Lua uses `MSceneManager.getSceneManagerInstance()`, which does the same lookup. `init()` opens an empty scene; the application drives the update calls in its own frame order and closes the scene in its `cleanup()`, before the registry deletes the other subsystems:
+`MSceneManager` is an engine subsystem, registered under its own type (`MEditorSceneManager` in the editor). Reach it with `MEngineSubsystemRegistry::getSubsystem<MSceneManager>()`; Lua uses `MSceneManager.getSceneManagerInstance()`, which does the same lookup. `init()` opens an empty scene (`loadEmptySceneImmediate`); the application drives the update calls in its own frame order and closes the scene in its `cleanup()`, before the registry deletes the other subsystems:
 
 | Call | Does |
 |---|---|
-| `loadScene(path)` | Closes the current scene, creates an empty one, looks up the `MSceneAsset`, then **re-reads the file through the asset source** and builds entities. Sets `currentScenePath`. |
-| `loadEmptyScene()` | Closes the current scene and creates a new empty `MScene` |
+| `loadScene(path)` | **Deferred** (the one scripts use): queues the change for the start of the next frame (`processPendingLoad`, called by the applications before physics and the scene update), so the scene isn't torn down while its entities are still ticking. The last request in a frame wins. Returns false (logged) if no scene asset is at `path` |
+| `loadEmptyScene()` | Deferred, like `loadScene` |
+| `loadSceneImmediate(path)` | Engine only, not safe from inside a scene update. Closes the current scene, creates an empty one, looks up the `MSceneAsset`, then **re-reads the file through the asset source** and builds entities. Sets `currentScenePath`. |
+| `loadEmptySceneImmediate()` | Closes the current scene and creates a new empty `MScene` (used by `init()`). Both immediate calls cancel a queued load |
 | `closeActiveScene()` | `scene->close()` (destroys everything), then force-unregisters any leftover lights |
 | `update / fixedUpdate / lateUpdate / postPhysicsStep / interpolatePhysics` | Forward to the active scene |
 | `onSceneLoaded` | Delegate fired with the new scene |
@@ -48,12 +50,26 @@ Holds:
 
 ```mermaid
 flowchart LR
-    C[constructor] --> R[registerEntity:<br/>add to root, onCreate]
-    R --> A[onAwake<br/>engine setup]
-    A --> S[onStart<br/>script onStart]
-    S --> U[onUpdate / onFixedUpdate / onLateUpdate<br/>script ticks]
-    U --> X[destroy → onExit<br/>script onStop]
-    X --> F[freed next update]
+    C(["constructor"]):::step
+    R["<b>registerEntity</b><br/>add to root, onCreate"]:::core
+    A["<b>onAwake</b><br/>engine setup"]:::core
+    S["<b>onStart</b><br/><i>script onStart</i>"]:::sub
+    U["<b>onUpdate / onFixedUpdate / onLateUpdate</b><br/><i>script ticks</i>"]:::hot
+    X["<b>destroy → onExit</b><br/><i>script onStop</i>"]:::editor
+    F(["freed next update"]):::step
+
+    C --> R --> A --> S --> U
+    U -->|every frame| U
+    U --> X --> F
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
 ```
 
 | Hook | When | Use it for |

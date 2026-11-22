@@ -1,5 +1,5 @@
 
-Back to [Home](Home) · Prev: [Particles Guide](Guide-Particles)
+Back to [Home](Home) · Prev: [Particles Guide](Guide-Particles) · Next: [UI Guide](Guide-UI)
 
 How to bring an animated character into Meteor, play its clips, attach things to its bones and make it look at things. How it works inside: [Animation](Animation).
 

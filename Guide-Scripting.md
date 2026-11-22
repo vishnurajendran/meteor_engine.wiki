@@ -91,8 +91,16 @@ if SInput.isDown(EKeyCode.W) then ... end              -- held
 if SInput.pressedThisFrame(EKeyCode.Space) then ... end -- just pressed
 if SInput.pressedAndReleased(EKeyCode.E) then ... end   -- just released
 if SInput.isShiftDown() then ... end
+
+local pos   = SInput.getMousePos()                    -- SVector2, game viewport pixels
+local delta = SInput.getMouseDelta()                  -- movement since last frame
+if SInput.mouseButtonPressedThisFrame(EMouseButton.Left) then ... end
+local scroll = SInput.getMouseScrollDelta()           -- -1..1, positive = up
+
+SCursor.setCursorState(ECursorState.Locked)           -- mouse-look (Escape unlocks in the editor)
+if SInput.isUIConsumingMouse() then ... end            -- the game UI took this click
 ```
-Keyboard only for now (no mouse yet).
+More in [Input](Input). HUDs and menus: [UI Guide](Guide-UI).
 
 ## Math
 
@@ -180,5 +188,5 @@ Public fields (numbers, booleans, strings, names not starting with `_`) appear i
 
 ## Limits to know
 - One script per entity. To combine behaviours, use child entities or have one script `import` helpers.
-- No raycasts, mouse input, spawning entities or timers from Lua yet ([Roadmap](Roadmap)).
+- No raycasts, spawning entities or timers from Lua yet ([Roadmap](Roadmap)).
 - `dt` is real (wall-clock) seconds since the previous frame, capped at 0.25 s. Very long frames (a hitch, dragging the window) are counted as 0.25 s.

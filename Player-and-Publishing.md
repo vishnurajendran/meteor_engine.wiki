@@ -1,5 +1,5 @@
 
-Back to [Home](Home) · Prev: [Editor (Meteorite)](Editor-Meteorite) · Next: [Tools](Tools)
+Back to [Home](Home) · Prev: [Debugging Tools](Debugging-Tools) · Next: [Tools](Tools)
 
 Code: `src/player/`, `src/core/package/`, `src/editor/publishing/`, `src/editor/window/menubar/default/file/publish_game/`. User guide: [Publishing Guide](Guide-Publishing).
 
@@ -105,14 +105,34 @@ Both systems only talk to the asset manager: `IAssetManagerSubsystem` has `provi
 
 ```mermaid
 flowchart TB
-    A[Main thread: capture settings, project info,<br/>embedded settings XML, player settings XML] --> B
-    B[Collect assets: editor source listing<br/>+ every file under engine meteor_assets/<br/>minus shader_utils] --> C
-    C[Per asset: read meta. Missing meta or id →<br/>create one and WRITE IT BACK to the project.<br/>Duplicate GUID → fail with both paths] --> D
-    D[Report orphaned .meta files<br/>never packed, logged as warnings] --> E
-    E[Write paks into &lt;output&gt;/.publish_staging:<br/>assets, then core assets] --> F
-    F[Write .manifest] --> G
-    G[Copy player exe renamed, DLLs,<br/>trimmed PlayerSettings.xml keeping existing values] --> H
-    H[Finalise: delete old .manifest + *.pak in output,<br/>move staging into place]
+    subgraph main["Main thread"]
+        A(["<b>Capture</b><br/>settings, project info,<br/>embedded + player settings XML"]):::app
+    end
+
+    subgraph worker["Publisher thread"]
+        direction TB
+        B["<b>Collect assets</b><br/>editor source listing + engine meteor_assets/<br/><i>minus shader_utils</i>"]:::step
+        C{{"<b>Read each .meta</b><br/>missing meta or id → create + write back<br/>duplicate GUID → fail"}}:::hot
+        D["<b>Report orphaned .meta</b><br/>never packed, logged as warnings"]:::step
+        E[("<b>Write paks</b><br/>into .publish_staging<br/>assets, then core assets")]:::data
+        F[("<b>Write .manifest</b>")]:::data
+        G["<b>Copy runtime</b><br/>player exe renamed, DLLs,<br/>trimmed PlayerSettings.xml"]:::step
+        H(["<b>Finalise</b><br/>remove old .manifest + *.pak,<br/>move staging into place"]):::sub
+        B --> C --> D --> E --> F --> G --> H
+    end
+
+    A --> B
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style main fill:transparent,stroke:#4a90d9,stroke-dasharray:4 3
+    style worker fill:transparent,stroke:#8c959f,stroke-dasharray:4 3
 ```
 
 - Everything goes to a staging folder first. **Cancel or failure leaves the previous build untouched.**

@@ -5,29 +5,82 @@ Back to [Home](Home) · Prev: [Repository Layout](Repository-Layout) · Next: [C
 
 ```mermaid
 flowchart TB
-    subgraph programs[Programs]
-        ED[Meteorite editor<br/>MEditorApplication]
-        PL[MeteorPlayer<br/>MPlayerApplication]
+    subgraph programs["Programs"]
+        direction LR
+        ED["<b>Meteorite</b><br/>editor<br/><i>MEditorApplication</i>"]:::editor
+        PL["<b>MeteorPlayer</b><br/>runtime<br/><i>MPlayerApplication</i>"]:::app
     end
-    subgraph core[src/core — shared engine]
-        APP[MApplication]
-        REG[MEngineSubsystemRegistry]
-        SCN[MSceneManager / MScene / entities]
-        AST[Asset manager + IAssetSource]
-        RND[Render pipeline]
-        PHY[Jolt physics]
-        AUD[miniaudio]
-        LUA[Lua scripting]
-        DOM[Engine domains]
-        ANI[Animation]
+
+    APP(["<b>MApplication</b><br/>frame loop"]):::core
+    REG{{"<b>MEngineSubsystemRegistry</b><br/>lookup by interface type"}}:::core
+
+    subgraph engine["src/core — shared engine subsystems"]
+        direction LR
+        subgraph world["World"]
+            direction TB
+            SCN["Scene manager<br/>MScene + entities"]:::sub
+            ANI["Animation<br/>poses + skinning"]:::sub
+            UIV["Game UI<br/>viewports + widgets"]:::sub
+        end
+        subgraph content["Content"]
+            direction TB
+            AST["Asset manager"]:::data
+            SRCE[("IAssetSource<br/>folder / package")]:::data
+        end
+        subgraph runtime["Runtime services"]
+            direction TB
+            RND["Render pipeline"]:::sub
+            PHY["Physics"]:::sub
+            AUD["Audio"]:::sub
+        end
+        subgraph script["Scripting"]
+            direction TB
+            LUA["Lua scripting"]:::sub
+            DOM["Engine domains<br/>edit / play VMs"]:::sub
+        end
     end
+
+    subgraph libs["Third-party libraries"]
+        direction LR
+        GL["OpenGL 4.6"]:::ext
+        JOLT["Jolt"]:::ext
+        MA["miniaudio"]:::ext
+        SOL["Lua 5.4 + sol2"]:::ext
+        RMLUI["RmlUi"]:::ext
+    end
+
     ED --> APP
     PL --> APP
     APP --> REG
-    REG --> AST & RND & PHY & AUD & LUA & DOM & SCN & ANI
+    REG --> engine
     SCN --> AST
-    LUA -. per domain .- DOM
+    AST --- SRCE
+    ANI -. skinned buffers .-> RND
+    LUA -. one VM per domain .- DOM
+    RND --> GL
+    PHY --> JOLT
+    AUD --> MA
+    LUA --> SOL
+    UIV --> RMLUI
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style programs fill:transparent,stroke:#8c959f,stroke-dasharray:4 3
+    style engine fill:transparent,stroke:#4a90d9,stroke-width:2px
+    style world fill:transparent,stroke:#3fa75a,stroke-dasharray:3 3
+    style content fill:transparent,stroke:#e0952a,stroke-dasharray:3 3
+    style runtime fill:transparent,stroke:#3fa75a,stroke-dasharray:3 3
+    style script fill:transparent,stroke:#3fa75a,stroke-dasharray:3 3
+    style libs fill:transparent,stroke:#9467d6,stroke-dasharray:4 3
 ```
+
+**Diagram colours** (used across this wiki): dark blue = applications and entry points, light blue = engine core, green = subsystems and render stages, amber = assets and data, purple = third-party libraries, red = editor-only, yellow = per-frame hot paths, grey = plain steps.
 
 - **`src/core`** is the engine. It knows nothing about the editor.
 - **`MApplication`** is the abstract application. The editor and the player each implement it.
@@ -73,7 +126,7 @@ Scripts only run while `isSimulating()` is true (`MSpatialEntity::scriptStart/sc
 
 1. `MEditorProjectManager::prepare()` — read `.mtproj`, create folders, sync engine Lua data, write `.vscode/settings.json`, seed `imgui.ini` (now unused).
 2. Load settings: `MEditorSettings` from `.engine_data/settings/EditorSettings.xml`, physics layers from `.engine_data/settings/PhysicsSettings.xml`.
-3. Register subsystems: `MEditorAssetManager`, `MRenderPipelineManager` (not auto-initialised), `MMiniAudioEngineSubsystem`, `MJoltPhysicsEngine`, `MAnimationSubsystem`, `MEngineDomainSubsystem`, `MLuaScriptingEngineSubsystem`, `MEditorSimulationManagerSubsystem` (initialised later).
+3. Register subsystems: `MEditorAssetManager`, `MRenderPipelineManager` (not auto-initialised), `MMiniAudioEngineSubsystem`, `MJoltPhysicsEngine`, `MAnimationSubsystem`, `MViewportSubsystem`, `MEngineDomainSubsystem`, `MLuaScriptingEngineSubsystem`, `MEditorSimulationManagerSubsystem` (initialised later).
 4. Show the splash screen on a thread; create `MImGuiWindow`.
 5. `loadPrerequisites()`:
    - project asset source → `assetManager->refresh()` (imports **every** asset)
@@ -88,7 +141,7 @@ Scripts only run while `isSimulating()` is true (`MSpatialEntity::scriptStart/sc
 1. Try to mount a package: `MPackagedAssetManager::loadManifest(engineRoot)`. If there is no `.manifest`, run in development mode.
 2. Settings: engine settings start from defaults. Project settings (render + physics) come from the manifest, or from the project's `EditorSettings.xml` in development. Then `PlayerSettings.xml` (resolution, fps, fullscreen) is applied.
 3. Create the `MWindow` (fullscreen if requested).
-4. Register subsystems: `MPlayerAssetManager` (given the package straight away, if any), render pipeline, audio, physics, animation, domains, scripting, and last `MSceneManager` (its `init()` opens an empty scene).
+4. Register subsystems: `MPlayerAssetManager` (given the package straight away, if any), render pipeline, audio, physics, animation, game UI (`MViewportSubsystem`), domains, scripting, and last `MSceneManager` (its `init()` opens an empty scene).
 5. The asset manager `refresh()`es. Packaged: nothing is imported yet. Development: everything is imported.
 6. Pipeline initialised, startup scene loaded.
 
@@ -100,12 +153,39 @@ See [Player and Publishing](Player-and-Publishing).
 
 ```mermaid
 flowchart LR
-    A[startFrame:<br/>dt since last frame] --> B[input poll<br/>or releaseAll if unfocused]
-    B --> C[tickPhysics<br/>fixed steps]
-    C --> D[scene update]
-    D --> AN[animation update:<br/>poses, sockets, skinning]
-    AN --> E[scene lateUpdate]
-    E --> F[MWindow::update:<br/>events → render pipeline → display → sleep]
+    A(["<b>startFrame</b><br/>dt since last frame"]):::step
+    EV["<b>Window events</b><br/>game UI first"]:::step
+    PL["<b>Pending scene load</b><br/>processPendingLoad"]:::step
+    B["<b>Cursor lock + input poll</b><br/>or releaseAll<br/>when unfocused"]:::step
+
+    subgraph fixed["tickPhysics — 0..n fixed steps (not while paused)"]
+        direction TB
+        F1["scene fixedUpdate<br/><i>onFixedTick</i>"]:::sub
+        F2["physics tick<br/>Jolt step + contacts"]:::sub
+        F3["scene postPhysicsStep"]:::sub
+        F1 --> F2 --> F3
+        F3 -. next step .-> F1
+    end
+
+    I["interpolatePhysics<br/>(alpha)"]:::sub
+    D["<b>scene update</b><br/><i>onTick</i>"]:::core
+    AN["<b>animation update</b><br/>poses, sockets, skinning<br/><i>onPostAnimate</i>"]:::hot
+    E["<b>scene lateUpdate</b><br/><i>onLateTick</i>"]:::core
+    U["<b>UI update</b><br/><i>onWidgetTick</i>, layout"]:::hot
+    W(["<b>MWindow::update</b><br/>render pipeline incl. UI stage,<br/>display, sleep"]):::app
+
+    A --> EV --> PL --> B --> fixed --> I --> D --> AN --> E --> U --> W
+    W -. next frame .-> A
+
+    classDef app fill:#1f3a5f,stroke:#4a90d9,stroke-width:2px,color:#ffffff
+    classDef core fill:#e8f1fb,stroke:#4a90d9,stroke-width:1.5px,color:#1b2a3a
+    classDef sub fill:#e9f6ec,stroke:#3fa75a,stroke-width:1.5px,color:#163a20
+    classDef data fill:#fff4e2,stroke:#e0952a,stroke-width:1.5px,color:#4a3000
+    classDef ext fill:#f3eafd,stroke:#9467d6,stroke-width:1.5px,color:#2e1a47
+    classDef editor fill:#fdecec,stroke:#d4544f,stroke-width:1.5px,color:#4a1414
+    classDef step fill:#f6f8fa,stroke:#8c959f,stroke-width:1.5px,color:#24292f
+    classDef hot fill:#fff8c5,stroke:#bf8700,stroke-width:2px,color:#3b2e00
+    style fixed fill:transparent,stroke:#3fa75a,stroke-width:1.5px,stroke-dasharray:4 3
 ```
 
 `tickPhysics` runs zero or more fixed steps (rate from `physicsTickRate`, accumulator capped at 0.2 s). Each step:
@@ -116,11 +196,17 @@ flowchart LR
 
 After the last step, `scene->interpolatePhysics(alpha)` blends each body between its last two poses, so rendering is smooth at any frame rate.
 
+**Before physics:** window events are handled first so the game UI gets input before gameplay ([UI](UI#the-frame)); then a scene change a script asked for last frame is applied (`processPendingLoad`); then the cursor lock is updated and input is polled ([Input](Input)).
+
+**After `lateUpdate`:** `MViewportSubsystem::update(dt)` runs widget ticks and RmlUi layout; the UI is drawn by the pipeline's last stage.
+
+**While paused:** physics, `update` and `lateUpdate` are skipped. Animation keeps evaluating (its clocks stop on their own) and the UI keeps running, so a pause menu works.
+
 Between the scene's `update` and `lateUpdate`, the application calls `MAnimationSubsystem::update(dt)` directly (like physics, the subsystem doesn't tick itself). A `playClip` from `onTick` therefore shows the same frame, and `onLateTick` sees this frame's bones. See [Animation](Animation#the-animation-frame).
 
 ### Editor frame
 
-Same physics/scene/animation order, but physics only ticks while simulating. Animation always updates, so edit-mode clip previews, sockets and bone controls work while stopped. Then:
+Same order (pending scene load, physics, scene, animation, UI update), but physics only ticks while simulating. Animation always updates, so edit-mode clip previews, sockets and bone controls work while stopped. Input differs: the editor polls from its ImGui window, and window events reach the game UI through the Scene view at the end of the previous frame. Then:
 
 - `assetManager->tickHotReload()` — drain file-watcher events, render one thumbnail
 - `projectManager.syncScriptIndex()` — rewrite the VS Code Lua index if scripts changed
@@ -142,6 +228,7 @@ While a publish runs, hot reload, script index sync, script refresh, shortcuts a
 | `MEditorSimulationManagerSubsystem` | itself (editor) | Play/Stop: scene snapshot + runtime domain |
 | `MJobSystem` | itself | Worker threads for data-parallel loops ([Job System](Job-System)) |
 | `MAnimationSubsystem` | itself | Skeletal animation instance pool, pose evaluation, skinning backend ([Animation](Animation)) |
+| `MViewportSubsystem` | itself | RmlUi, viewports, live widgets, fonts for the game UI ([UI](UI)) |
 
 Details: [Subsystems and Domains](Subsystems-and-Domains).
 

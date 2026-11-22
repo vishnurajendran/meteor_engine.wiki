@@ -50,7 +50,7 @@ Panels dock and can be rearranged. Close one with its **×**; bring it back from
 
 Scene-view navigation is disabled during Play.
 
-The toolbar at the top of the Scene view switches **Move / Rotate / Scale**, **Local / World** space, shows or hides gizmos, and has a debug view dropdown (Final, Albedo, Lighting, Depth, Light mask).
+The toolbar at the top of the Scene view switches **Move / Rotate / Scale**, **Local / World** space, shows or hides gizmos, and has a buffer view dropdown (Final, Scene (HDR), Opaque, Lighting, Depth, Light Mask, Normals, Surface, Emission). During Play it also has a **UI Debugger** toggle. See [Debugging Tools](Debugging-Tools).
 
 > **Selecting small or overlapping things**
 >

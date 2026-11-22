@@ -9,6 +9,7 @@
 - [Publishing Guide](Guide-Publishing)
 - [Particles Guide](Guide-Particles)
 - [Animation Guide](Guide-Animation)
+- [UI Guide](Guide-UI)
 
 **Tech bible**
 - [Repository Layout](Repository-Layout)
@@ -22,6 +23,7 @@
 - [Rendering](Rendering)
 - [Animation](Animation)
 - [Particles](Particles)
+- [UI](UI)
 - [Physics](Physics)
 - [Audio](Audio)
 - [Scripting](Scripting)
@@ -29,6 +31,7 @@
 - [Input](Input)
 - [Settings and Project Files](Settings-and-Project-Files)
 - [Editor (Meteorite)](Editor-Meteorite)
+- [Debugging Tools](Debugging-Tools)
 - [Player and Publishing](Player-and-Publishing)
 - [Tools](Tools)
 - [Build System](Build-System)

@@ -114,7 +114,7 @@ Available in every script:
 
 The authoritative list is the generated `meteor_api.lua` (LuaLS definitions), copied to `bin/.engine_data/scripting/symbols/lua/` and synced into each project's `.engine_data/scripting`. VS Code with LuaLS gets autocomplete from it, plus a per-project `script_index.lua` (one class block and a typed `import()` overload per script) that the editor rewrites whenever scripts change.
 
-**Not available yet:** raycasts, mouse input, spawning entities or composition instances from scripts, timers/coroutine helpers. (Loading a scene *is* available: `MSceneManager.getSceneManagerInstance():loadScene(path)`.)
+**Not available yet:** raycasts, spawning entities or composition instances from scripts, timers/coroutine helpers. (Loading a scene *is* available: `MSceneManager.getSceneManagerInstance():loadScene(path)`, applied at the start of the next frame.) Mouse and cursor: [Input](Input). Game UI and `WidgetBehaviour`: [UI](UI).
 
 ## Exposing C++ to Lua
 
@@ -176,4 +176,4 @@ There is no engine folder next to a published game, so the Lua engine modules ar
 - Any script change flushes every compiled class (fine now, slower with hundreds of scripts).
 - The generator depends on .NET, libclang and stubs, so a heavyweight toolchain is needed for every build; win-x64 only.
 - `setEnvVar` is shared per class, which is easy to misuse.
-- Gaps in the API (raycasts, mouse, spawning, timers).
+- Gaps in the API (raycasts, spawning, timers).

@@ -2,7 +2,7 @@
 
 ### Core — [Architecture Overview](Architecture-Overview)
 - Shared engine (`src/core`) with separate editor and player applications
-- Subsystem registry (assets, render, audio, physics, animation, scripting, domains)
+- Subsystem registry (assets, render, audio, physics, animation, UI, scripting, domains)
 - Engine domains: isolated Lua state for edit vs play
 - Object model with compile-time type info, ref-counted entity pointers, thread-safe delegates
 - Memory subsystem: MObjects pooled per type (`mnew<T>`), C++ heap and Jolt usage tracking — [Memory Management](Memory-Management)
@@ -41,6 +41,19 @@
 - `onPostAnimate` pose hook and pose API; `onClipFinished`
 - Pose evaluation on the job system; GPU compute skinning (variable influences per vertex) with a CPU fallback
 - Editor: clip preview and scrubbing in edit mode, skeleton/bounds debug draw, clip table, mesh-entity swap after an import type change
+
+### Game UI — [UI](UI)
+- RmlUi 6.1: `.rml` structure, `.rcss` styles, `.muia` widget assets with GUID references
+- Lua `WidgetBehaviour`: `onCreate`, `onAddToViewport`, `onRemove`, `onWidgetTick`; `on<event>` attributes call behaviour methods with an `SUIEvent`
+- Safe `MUIWidget` / `MUIElement` handles; z-ordered layers; nested widgets
+- Font assets (`.ttf`/`.otf`) with family override and fallback; "Meteor Sans" default
+- UI first in input order, `isUIConsumingMouse/Keyboard`; keeps running while paused
+- Hot reload during Play; Create → UI Widget scaffolding; UI debugger in the Scene view
+
+### Input — [Input](Input)
+- Keyboard with edge detection
+- Mouse position, delta, buttons (incl. side buttons), wheel
+- Cursor visibility and Free / Confined / Locked states
 
 ### Particles — [Particles](Particles)
 - `MParticleEmitter`: fixed pool, rate emission, bursts from code, Point/Square/Circle/Box/Sphere/Cone shapes, Local/Global space, live preview in edit mode
