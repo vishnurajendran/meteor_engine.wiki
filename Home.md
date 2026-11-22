@@ -1,1 +1,120 @@
-Welcome to the meteor_engine wiki!
+# Meteor Engine
+
+Meteor is an experimental 3D game engine and editor written in **C++20** on **OpenGL 4.6**. It started as a learning project about how engines work under the hood — render pipelines, asset pipelines, physics and scripting integration, multithreading and editor tooling — and now covers the whole loop: build a game in the **Meteorite** editor, script it in **Lua**, and **publish** a standalone build that runs on **MeteorPlayer**.
+
+This wiki is both the **getting-started guide** and the **tech bible**: how to build and use the engine, and how every part of it works inside.
+
+> **⚠️ Still experimental**
+>
+> Breaking changes are expected, and some systems a typical game needs (mouse/gamepad input, game UI) are missing or unmerged. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
+
+![Meteorite editor](https://i.postimg.cc/BnStPZv6/Screenshot-2026-11-10-005517.png)
+
+## Where things stand (November 2026)
+
+Editor, player, rendering, particles, physics, audio, Lua scripting, compositions (prefabs), publishing and — new this month — **skeletal animation** all work end to end on `master`. November also brought the rebuilt render pipeline (prepass + fullscreen lighting, linear HDR, transparents, cascaded shadows, post-processing, sprites), the job system, compute shaders and a standalone profiler window. Game UI (RmlUi) is in progress on the `ui` branch.
+
+| Area | Status |
+|---|---|
+| Editor (Meteorite) | ✅ Docking UI, scene view + gizmos, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, play mode, hot reload, templates, compositions, publishing |
+| Rendering | ✅ Hybrid deferred pipeline, linear HDR, ambient/directional/point/spot lights (32 in view), cascaded + cached shadows, normal maps, emission, cutout, transparents, post-processing (SSAO, fog + volumetrics, DOF, bloom, FXAA, vignette), sprites, procedural + cubemap skies, `.mesl` draw and compute shaders · ❌ tonemapping, PBR |
+| Animation | ✅ Skeletal meshes, animation-only files, crossfades, culling modes, bone sockets, bone controls (look-at), `onPostAnimate` pose hook, GPU compute skinning with CPU fallback, edit-mode preview · ❌ state machine, blend trees, root motion, retargeting, IK |
+| Particles | ✅ CPU-simulated, GPU-instanced emitters, 6 shapes, modules, sprite and mesh renderers, curve/gradient editors, multithreaded modules · ❌ timed bursts / looping, collisions, GPU simulation |
+| Physics (Jolt) | ✅ 6 shapes, static/dynamic/kinematic, layers + matrix, triggers, collision events, forces, raycasts (C++) · ❌ compound shapes, joints, character controller |
+| Audio (miniaudio) | ✅ 2D/3D sources, listener, streaming/preload, Doppler · ❌ mixer, effects |
+| Scripting (Lua 5.4) | ✅ Behaviours, lifecycle + physics + animation callbacks, `import`, casting, per-entity tuning, generated bindings + VS Code autocomplete |
+| Assets | ✅ GUID `.meta` references, importers, hot reload, dependency rebuilds, one model importer with Static / Skeletal / Animation-only modes |
+| Prefabs | ✅ Compositions (`.comp`) with sync/modified/out-of-date tracking |
+| Publishing | ✅ Packaged builds (`.manifest` + `.pak`), lazy loading, embedded read-only settings, player settings incl. fullscreen |
+| Input | ⚠️ Keyboard only on `master` |
+| Game UI | 🚧 RmlUi-based UI on the `ui` branch, not merged |
+| Plugins, networking | ❌ Not started |
+
+Full lists: [Features](Features) · [Roadmap](Roadmap).
+
+## Getting started in five minutes
+
+1. Install **MSYS2 UCRT64** (`gcc`, `cmake`, `ninja`), **Git**, the **.NET 8 SDK** (binding generator — required) and optionally the **.NET 9 SDK** (launcher).
+2. Build:
+   ```sh
+   git clone https://github.com/vishnurajendran/meteor_engine.git
+   cd meteor_engine
+   cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+   cmake --build cmake-build-debug
+   ```
+3. Run `bin/MeteorLauncher.exe`, create a project, and the editor opens it.
+4. Follow the [Editor Guide](Guide-Editor), then the [Scripting Guide](Guide-Scripting).
+
+Details, options and troubleshooting: **[Getting Started](Getting-Started)**.
+
+## User guides — how to make a game
+
+- [Editor Guide](Guide-Editor) — projects, the editor, building a scene, play mode
+- [Scripting Guide](Guide-Scripting) — writing Lua behaviours
+- [Materials and Shaders Guide](Guide-Materials-and-Shaders) — making things look right
+- [Physics Guide](Guide-Physics) — collision bodies, triggers, forces
+- [Publishing Guide](Guide-Publishing) — shipping a build
+- [Particles Guide](Guide-Particles) — fire, smoke, sparks
+- [Animation Guide](Guide-Animation) — importing characters, playing clips, sockets, look-at
+
+## Tech bible — how the engine is built
+
+If you are new to the code, read the first three in order, then jump to whatever module you are touching.
+
+**Start here**
+1. [Getting Started](Getting-Started) — toolchain, building, running, first project
+2. [Repository Layout](Repository-Layout) — what lives where, and where new code goes
+3. [Architecture Overview](Architecture-Overview) — the programs, the frame loop, subsystems, threading
+
+**Foundations**
+- [Core Foundations](Core-Foundations) — object model, type info, strings, delegates, logging, paths, serialisation, curves
+- [Subsystems and Domains](Subsystems-and-Domains) — the service registry and edit/play isolation
+- [Memory Management](Memory-Management) — `mnew`, the pooled allocator, memory tracking
+- [Job System](Job-System) — the thread pool and `MParallel::forEach`
+
+**Runtime modules**
+- [Scene and Entities](Scene-and-Entities) — scenes, spatial entities, lifecycle, scene files
+- [Asset System](Asset-System) — assets, importers, GUIDs, handles, sources, hot reload
+- [Rendering](Rendering) — pipeline, stages, lighting, shadows, transparents, post-processing, sprites, shaders, materials
+- [Animation](Animation) — skeletal meshes, clips, playback, sockets, bone controls, skinning
+- [Particles](Particles) — emitters, modules, instanced particle rendering
+- [Physics](Physics) — Jolt integration, bodies, layers, contacts, raycasts
+- [Audio](Audio) — miniaudio integration, sources, listeners, clips
+- [Scripting](Scripting) — Lua runtime, classes, import, bindings, the generator
+- [Compositions (Prefabs)](Compositions-Prefabs) — `.comp` assets and instances
+- [Input](Input) — keyboard input
+- [Settings and Project Files](Settings-and-Project-Files) — engine, editor, player, physics settings; `.mtproj`
+
+**Applications and tooling**
+- [Editor (Meteorite)](Editor-Meteorite) — windows, layouts, inspectors, menus, play mode, project management
+- [Player and Publishing](Player-and-Publishing) — packaging, the `.manifest`/`.pak` format, lazy loading
+- [Tools](Tools) — Lua binding generator, project launcher
+- [Build System](Build-System) — CMake, dependencies, code generation, output layout
+
+**Reference**
+- [File Format Reference](File-Format-Reference) — every file format Meteor reads or writes
+- [Conventions and Style](Conventions-and-Style) — naming, macros, threading rules, logging
+- [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt) — bugs, limits, cleanup candidates
+- [Glossary](Glossary)
+
+## Tech stack
+
+| Category | Technology |
+|---|---|
+| Language | C++20 (MinGW-w64 GCC, MSYS2 UCRT64) |
+| Rendering | OpenGL 4.6, GLEW, GLM, stb |
+| Windowing / input | SFML 3 |
+| Editor UI | Dear ImGui (docking), ImGui-SFML, ImGuizmo, ImGuiFileDialog |
+| Physics | Jolt Physics 5.5 |
+| Audio | miniaudio 0.11 |
+| Scripting | Lua 5.4 + sol2 3.3 |
+| Model loading | Assimp 6 (glTF, OBJ, FBX) |
+| Serialisation | pugixml, [Serialized Class](https://github.com/vishnurajendran/serialized_class) |
+| Logging | spdlog |
+| Tooling | .NET 8 (binding generator, libclang), .NET 9 WPF (launcher) |
+
+## Goals
+
+Meteor is primarily a **learning and experimentation** project, focused on a modular rendering architecture, clean separation between engine and editor, a scalable asset pipeline and a tooling-first workflow. Performance and memory use are not fully optimised yet, and APIs change as systems are rewritten.
+
+*This wiki documents `master` as of 22 November 2026 (after PR #27, skeletal animation).*
