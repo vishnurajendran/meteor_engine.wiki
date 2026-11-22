@@ -52,7 +52,7 @@ Scene-view navigation is disabled during Play.
 
 The toolbar at the top of the Scene view switches **Move / Rotate / Scale**, **Local / World** space, shows or hides gizmos, and has a debug view dropdown (Final, Albedo, Lighting, Depth, Light mask).
 
-> **💡 Selecting small or overlapping things**
+> **Selecting small or overlapping things**
 >
 > Clicking picks by entity centre, not by mesh surface. If a click selects the wrong thing, select it in the **Hierarchy** instead.
 
@@ -82,7 +82,7 @@ You can also **drag an asset into the Scene view or Hierarchy**: a mesh becomes 
 - **Edit → Cut / Copy / Paste** (`Ctrl+X / C / V`) move entities around — even between two open editors, since copies go through the system clipboard. A cut entity is only removed once you paste it.
 - Search the hierarchy with the box at the top.
 
-> **ℹ️ Combining behaviours**
+> **Combining behaviours**
 >
 > Meteor has no "components". To make a physics crate, add a **Box Collision Body** and give it a child **Static Mesh**. Or make the mesh the parent and the collision body its child, depending on which should drive the other ([Physics Guide](Guide-Physics)).
 
@@ -96,7 +96,7 @@ Select an entity and use the **Inspector**: name, enabled, transform (position, 
 4. Optional: **Add → Sky → Procedural Skybox**, then parent the directional and ambient lights under it so the sky drives them.
 5. **File → Save Scene** (`Ctrl+S`), saving into `assets/scenes/`.
 
-> **📝 One ambient and one directional light**
+> **One ambient and one directional light**
 >
 > Only one of each is active at a time. Use point and spot lights for everything else; up to 32 of them light the scene at once (the ones nearest the camera).
 
@@ -108,7 +108,7 @@ Select an entity and use the **Inspector**: name, enabled, transform (position, 
 - **Inspect:** single-click to see import settings (textures), a preview (audio), or editable properties (materials).
 - **Edit outside the editor:** save the file and it reloads automatically (shaders, textures, scripts, materials…).
 
-> **⚠️ Keep the `.meta` files**
+> **Keep the `.meta` files**
 >
 > Every asset has a `.meta` file next to it holding its id. Move and rename assets **together with** their `.meta` (or from inside the editor), and commit them to version control. Deleting a `.meta` breaks every reference to that asset.
 

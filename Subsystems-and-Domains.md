@@ -89,7 +89,7 @@ Why it matters:
 - **DOMAIN_1** starts from a clean VM on every Play, so state left behind by the editor sandbox (or the previous play session) can't affect the game.
 - Releasing a script instance always goes back to the context that created it, whichever domain is on top by then.
 
-> **📝 Scenes are not part of a domain**
+> **Scenes are not part of a domain**
 >
 > Play keeps using the snapshot file on disk. It doubles as a recovery copy if the game crashes during play.
 

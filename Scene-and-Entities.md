@@ -7,7 +7,7 @@ Code: `src/core/engine/scene/`, `src/core/engine/entities/`
 
 A **scene** (`MScene`) is a tree of **spatial entities** (`MSpatialEntity`). There are no separate components. Every entity *is* its component: a camera is an `MCameraEntity`, a light is an `MPointLight`, a physics body is an `MBoxCollisionBody`. To combine behaviours you **parent entities** (a mesh with a child collision body and a child audio source). Every entity has a transform, can be enabled/disabled, can carry one Lua script, and serialises itself through `DECLARE_FIELD`s.
 
-> **ℹ️ Why no ECS?**
+> **Why no ECS?**
 >
 > Simplicity and learnability: one class per thing, inheritance for shared behaviour, the hierarchy for composition. The cost is that "a mesh that is also a light" isn't possible as one entity, and per-frame iteration is pointer-chasing rather than cache-friendly arrays. See [Strengths and weaknesses](#strengths-and-weaknesses).
 
@@ -44,7 +44,7 @@ Holds:
 | `postPhysicsStep(dt)` | `onPhysicsStepped(dt)` (started entities) |
 | `interpolatePhysics(a)` | `onPhysicsInterpolate(a)` (started entities) |
 
-> **🐞 Log spam in `fixedUpdate`**
+> **Log spam in `fixedUpdate`**
 >
 > `MScene::fixedUpdate` logs `"NON TICK: <name>"` for every entity with `canTick == false`, every fixed step. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
 
@@ -141,7 +141,7 @@ Full grammar: [File Format Reference](File-Format-Reference#scene-scml).
 
 Entities that own more than plain fields write extra child nodes from `onSerialise` / `onDeserialise`: static meshes their material slots, the post-process stack entity its effects (`<post_process>`), particle emitters their modules and renderer (`<particle_modules>`, `<particle_renderer>`). See [File Format Reference](File-Format-Reference#scene-scml).
 
-> **📝 Old serialisation path removed (November 2026)**
+> **Old serialisation path removed (November 2026)**
 >
 > `MScene::tryParse`, `MSceneEntityTypeMap`, `MSceneSerialiserMap`, `MSceneEntityTypeDeserializer` and the per-type `*deserialiser.cpp` classes were deleted. `MEntityTypeRegistry` + `DECLARE_FIELD` is the only path.
 

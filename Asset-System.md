@@ -54,7 +54,7 @@ public:
 | `.comp` | `MCompositionAsset` | `MCompositionAssetImporter` | composition |
 | `.txt` | `MTextAsset` | `MTextAssetImporter` | assetmanagement |
 
-> **📝 Mesh formats**
+> **Mesh formats**
 >
 > Assimp is built with only the glTF, OBJ (reads its `.mtl`) and FBX importers. To add a format, enable its `ASSIMP_BUILD_<FMT>_IMPORTER` in `CMakeLists.txt` **and** add the extension to `MModelAssetImporter::canImport`.
 
@@ -111,7 +111,7 @@ Every asset file has a sidecar `<file>.meta`:
 
 Audio clips store `<audioclip><preload>…</preload></audioclip>`; meshes `<meshImport><scaleFactor>…</scaleFactor><pivot>…</pivot></meshImport>`. Folders get `.meta` files too.
 
-> **❗ Commit `.meta` files**
+> **Commit `.meta` files**
 >
 > The GUID lives only in the `.meta`. Deleting one gives the asset a new GUID on the next load and breaks every `guid:` reference to it. Copying a file *with* its `.meta` creates two assets with the same GUID — the publisher refuses to build until one is removed.
 
@@ -155,7 +155,7 @@ The asset manager owns the active source (`IAssetManagerSubsystem::getActiveAsse
 - **Assimp**: `MAssimpAssetIOSystem` (also covers companion files like `.bin`, `.mtl`)
 - **miniaudio**: `SMiniAudioAssetVFS` installed on the resource manager (streaming reads on job threads)
 
-> **⚠️ Always read through the source**
+> **Always read through the source**
 >
 > Anything a published game reads must go through `MAssetSources::getActive()` (or the asset manager). `FileIO`, `std::ifstream` or `ENGINE_PATH` reads only work from loose files. Shader include files and Lua engine modules are the two engine exceptions, handled as **core assets** in packages.
 

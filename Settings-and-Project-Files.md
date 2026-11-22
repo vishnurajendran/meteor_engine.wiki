@@ -14,7 +14,7 @@ All are `SerializedClassBase` objects saved as `<root>` XML files ([Core Foundat
 | `MPhysicsLayersSettings` | 32 `layerNames`, 32-row `collisionMatrix` ("1 0 1 …" strings) | Developer (XML); layers are picked in the collision body inspector |
 | `MPlayerSettings` | `resX` (1280), `resY` (720), `fps` (60), `fullscreen` | Players |
 
-> **⚠️ No settings UI**
+> **No settings UI**
 >
 > There is no editor window for engine settings, physics layer names or the collision matrix. Edit the XML files directly while the editor is closed (the editor rewrites `EditorSettings.xml` on resize and exit).
 

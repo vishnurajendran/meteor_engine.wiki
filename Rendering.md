@@ -5,7 +5,7 @@ Code: `src/core/graphics/core/` (pipeline, stages, post-processing, shaders, mat
 
 OpenGL 4.6 core through GLEW, with an SFML window and context. Shaders use `GL_ARB_shading_language_include` for `#include`.
 
-> **ℹ️ What changed in November 2026**
+> **What changed in November 2026**
 >
 > The pipeline was rebuilt around a **depth/normal/surface prepass** and a **fullscreen (screen-space) lighting pass**, the frame moved to **linear HDR colour**, and transparents, cascaded sun shadows, emission, normal maps, specular, alpha cutout, a post-process stack, sprites and instanced particles were added. The old `MDepthRenderStage` / `depth.mesl` are gone.
 
@@ -39,7 +39,7 @@ Meteor renders in **linear** space (`core/graphics/core/color_space.h`):
 
 Anything drawn to the screen outside the pipeline (ImGui, gizmos after the composite) stays sRGB. `MColorSpace::srgbToLinear / linearToSrgb` are the exact piecewise functions.
 
-> **⚠️ No tonemapping yet**
+> **No tonemapping yet**
 >
 > The composite clamps to 0..1 before encoding, so HDR values above 1 (bright lights, emission × intensity) clip to white. `EPostProcessOrder::Tonemapping` is reserved, but no tonemapping effect exists yet.
 
@@ -140,7 +140,7 @@ Other buffer types: `SRenderBuffer` (the final target: SFML window or the editor
 | 8000 `RS_Composite` | `MCompositeStage` | render target | Encodes `BUFFER_SCENE` to sRGB (or combines opaque × lights directly in pipelines without a resolve), or draws a debug view; copies the prepass depth into the target |
 | 8500 | `MGizmoStage` (editor) | render target | Draws gizmos and icons, depth-tested against the scene |
 
-> **ℹ️ What kind of renderer is this?**
+> **What kind of renderer is this?**
 >
 > A **hybrid deferred** renderer. Opaque geometry is drawn twice (prepass for depth/normal/surface, opaque pass for albedo/emission); all lighting is then one fullscreen pass over those buffers, so the cost of lights no longer scales with the number of meshes. Transparents can't go through the buffers (one surface per pixel), so they are forward lit with the same lighting function.
 

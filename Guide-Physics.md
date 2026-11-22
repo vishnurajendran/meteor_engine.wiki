@@ -52,7 +52,7 @@ body:setRotationConstraints(false, true, false)                 -- only rotate a
 ```
 Modes: `Force`, `Impulse`, `Acceleration` (ignores mass), `VelocityChange` (ignores mass, instant).
 
-> **⚠️ Kinematic bodies**
+> **Kinematic bodies**
 >
 > During play, setting a kinematic body's entity position is overwritten by the body. Move kinematic bodies with `setLinearVelocity` / `setAngularVelocity` for now.
 

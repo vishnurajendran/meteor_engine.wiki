@@ -67,7 +67,7 @@ Saved in the `.meta` under `<meshImport>` (`SModelImportSettings`) and edited in
 | `maxBoneInfluences` | 8 | Each vertex's influences are sorted by weight, cut to this count and renormalised. A vertex with none gets one at full weight on the node that holds its mesh |
 | `sampleRate` | 30 | Every clip track is resampled to evenly spaced keys at this rate |
 
-> **⚠️ Changing importAs changes the C++ class**
+> **Changing importAs changes the C++ class**
 >
 > A plain reload can't turn an `MStaticMeshAsset` into an `MSkeletalMeshAsset`, so **Save & Reimport** calls `MAssetManager::reimportAsset`, which destroys and recreates the asset. Entities that pointed at the old class now resolve to nothing; the editor offers to **swap** them for the right entity type (`MMeshEntitySwapper`, `src/editor/editor_utils/`), keeping name, parent, transform, material slots, script and children.
 

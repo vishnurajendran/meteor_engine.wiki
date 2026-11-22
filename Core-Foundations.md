@@ -47,7 +47,7 @@ Uses: comparing types is one integer compare; the name is used as the `type` att
 
 Every class macro also includes `MNEW_FRIEND`, which lets `mnew<T>` reach private constructors.
 
-> **📝 Macros end in `private:`**
+> **Macros end in `private:`**
 >
 > Every class macro leaves the access level at `private:`. Put `public:` after it if needed. That's why most classes start with the macro and then `public:`.
 
@@ -61,7 +61,7 @@ Every class macro also includes `MNEW_FRIEND`, which lets `mnew<T>` reach privat
 - Most other objects (assets, subsystems, materials, shaders) are **raw pointers** with explicit ownership.
 - Where the memory comes from is separate from who owns it: `mnew` decides the former ([Memory Management](Memory-Management)), `MObjectPtr`/`delete` the latter.
 
-> **⚠️ Mixed ownership**
+> **Mixed ownership**
 >
 > Do not wrap an object in `MObjectPtr` and also `delete` it yourself. The global ref map isn't thread-safe, and is not a real garbage collector — there is no cycle detection.
 
@@ -95,7 +95,7 @@ Guarantees: listeners run in subscription order; handles never dangle (weak refe
 
 Used for: `MLogger::onLog`, `MSceneManager::onSceneLoaded`, `MWindow::onResized`, `MEditorApplication::onSimulationStateChanged`, collision events, `MCompositionUtility::onInstanceReplaced`.
 
-> **💡 Delegates are for events only**
+> **Delegates are for events only**
 >
 > Factories, predicates, visitors and draw callbacks stay `std::function`.
 
@@ -126,7 +126,7 @@ Asset paths are a different thing: forward-slash paths relative to the asset sou
 
 `src/core/utils/fileio.h` — static helpers: `readFile`, `writeFile`, `hasFile`, `getFileExtension` (no dot), `getFileName`, `getParentDirectory`, `changeExtension`, `joinPath`, `normalizePath`, `copyFile`, `deleteFile`, `createDirectory`.
 
-> **⚠️ Prefer the asset source for assets**
+> **Prefer the asset source for assets**
 >
 > `FileIO` reads the disk directly. Anything a published game must read has to go through `MAssetSources::getActive()`, or it will not be found inside a package.
 

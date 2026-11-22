@@ -33,7 +33,7 @@ flowchart TB
 - **`MApplication`** is the abstract application. The editor and the player each implement it.
 - **Subsystems** (asset manager, renderer, physics, audio, scripting, domains, scene manager) are created by the application and looked up through `MEngineSubsystemRegistry` by interface type. The scene manager is registered under its own type: `getSubsystem<MSceneManager>()`.
 
-> **❗ The one hard rule**
+> **The one hard rule**
 >
 > Code in `src/core` must never include anything from `src/editor`. The editor extends core by subclassing (e.g. `MEditorAssetManager : MAssetManager`, `MEditorSceneManager : MSceneManager`) and by registering things (render stages, menu items, inspector drawers).
 
@@ -177,7 +177,7 @@ Meteor is **mostly single-threaded**. The main thread runs the scene, scripts, r
 | Splash screen (editor) | Startup splash | joined after init |
 | Publisher (editor) | Builds a published game | Atomics + mutex; log lines are queued and printed on the main thread |
 
-> **⚠️ Rules**
+> **Rules**
 >
 > - `MLogger` is **not** thread-safe for its subscribers. The console window appends to a vector. Off the main thread, queue messages instead of logging (see `MGamePublisher`).
 > - Asset sources are safe to read from any thread. The asset manager is **not**: never `getAsset` off the main thread.

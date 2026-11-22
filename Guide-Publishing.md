@@ -44,7 +44,7 @@ Players can change **resolution, fps and fullscreen** in `PlayerSettings.xml`. P
 | `MeteorPlayer was not found next to the editor` (error) | Build the player target first |
 
 ## Running the game on another PC
-> **⚠️ Missing runtime DLLs**
+> **Missing runtime DLLs**
 >
 > Builds don't include the GCC runtime yet. On a machine without MSYS2, copy `libstdc++-6.dll`, `libgcc_s_seh-1.dll` and `libwinpthread-1.dll` from `C:\msys64\ucrt64\bin` next to the exe. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
 

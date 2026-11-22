@@ -19,7 +19,7 @@ mdelete(asset);                                 // same thing; reads as the pair
 - **Private constructors.** Every `DEFINE_*_CLASS` macro includes `MNEW_FRIEND` (`mnew_friend.h`), so `mnew<T>` can call a private/protected constructor the same way the class's own factory could. Side effect: any code can `mnew` such a class.
 - **Before and after the subsystem.** Objects created before the memory subsystem starts (static initialisers, the application object) or after it shuts down come from the global heap. `MMemory::getHeapFallbackCount()` counts the former.
 
-> **⚠️ Don't free pool memory any other way**
+> **Don't free pool memory any other way**
 >
 > No `free()`, no `::operator delete(ptr)` on an `mnew` object. Use `delete`/`mdelete` (or an `MObjectPtr`, which calls `delete`).
 
@@ -92,7 +92,7 @@ Regions are never reallocated; the pool grows by adding regions. Raw `T*` pointe
 ### The C++ heap tracker
 `src/core/memory/heap_tracker.cpp` **replaces the global `operator new`/`delete`** (every form: array, nothrow, sized, aligned) for the whole executable. It still calls `malloc`/`free` (or `_aligned_malloc`/`_aligned_free`) and reads block sizes from the C runtime (`_msize`, `malloc_usable_size`) instead of adding a header, so a block allocated in one module and freed in another (assimp's DLL deleting an engine object) is still freed correctly; the count just drifts slightly low.
 
-> **⚠️ One definition only**
+> **One definition only**
 >
 > No other translation unit may define a global `operator new`/`delete`.
 

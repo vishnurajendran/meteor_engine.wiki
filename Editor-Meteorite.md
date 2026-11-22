@@ -57,7 +57,7 @@ A layout is which windows are open plus ImGui's dock/position data (`ImGui::Save
 
 Startup: session layout → default layout → every registered window open (floating). Loading a layout from the menu is deferred to `beginFrame()`, before ImGui's next frame; ImGui then re-docks the existing windows.
 
-> **💡 Changing the shipped default**
+> **Changing the shipped default**
 >
 > Arrange the editor, save a layout, then copy that `.layout` file over `post-build-copy-to-bin/editor/editor_layouts/default.layout`. Writing into `bin/` doesn't stick: the build copies the source folder over it.
 

@@ -88,7 +88,7 @@ Assets → **Create → Shader → Lit / Unlit Color / Toon**. A shader is XML w
 - For **transparent** materials the shader lights itself: copy `transparent.mesl`, which calls `meteorSurfaceLighting(...)` and returns the final colour with alpha.
 - Save the file and every material using it updates immediately. If the shader fails to compile, the error goes to the Console and the last working version stays in use.
 
-> **ℹ️ What you can't do (yet)**
+> **What you can't do (yet)**
 >
 > Custom lighting models: opaque lighting happens in one shared pass that only knows metallic and smoothness (Blinn-Phong, not PBR). There's no tonemapping either, so very bright values clip to white.
 

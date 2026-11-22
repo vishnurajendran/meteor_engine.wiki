@@ -107,7 +107,7 @@ local rotated = q * SVector3.forward()
 MMath.clamp(x, 0, 1); MMath.DEG2RAD; MMath.approximately(a, b)
 ```
 
-> **⚠️ Quaternion constructor order**
+> **Quaternion constructor order**
 >
 > `SQuaternion(w, x, y, z)` — **w first**. Prefer `SQuaternion.fromEuler` / `fromAxisAngle` / `lookRotation` / `identity()`.
 

@@ -14,11 +14,11 @@ How to bring an animated character into Meteor, play its clips, attach things to
    - **Sample Rate** — keys per second for clips (30 default; higher is smoother for fast motion but uses more memory).
 3. Click **Save & Reimport**. The inspector then lists the bones, root bone, influences per vertex and every clip in the file.
 
-> **💡 Animations in separate files**
+> **Animations in separate files**
 >
 > Export each extra animation (or a pack of them) as its own file and set **Import As → Animation Only**. Clips match bones **by exact name**, so they work on any character whose bone names are the same.
 
-> **⚠️ Changing Import As later**
+> **Changing Import As later**
 >
 > Switching a model between Static and Skeletal changes what kind of asset it is. Entities in the open scene that used it would break, so the editor asks whether to **Swap** them for the right entity type. It keeps their name, parent, transform, materials, script and children.
 
@@ -80,7 +80,7 @@ return Hero
 
 Calling `playClip` every frame with the clip that's already playing does nothing, so the pattern above is fine.
 
-> **⚠️ Pass every argument from Lua**
+> **Pass every argument from Lua**
 >
 > In C++ `playClip(name, blendTime = 0.2, loop = true)` and `stop(blendTime = 0.2)` have defaults, but the Lua bindings don't carry them over. Always pass them: `mesh:playClip("Run", 0.2, true)`, `mesh:stop(0.2)`.
 

@@ -39,7 +39,7 @@ Or open the folder in CLion with the MinGW (UCRT64) toolchain and build.
 
 The first configure + build takes a while because every dependency is downloaded and compiled. After that they are cached in the build folder.
 
-> **💡 New source files**
+> **New source files**
 >
 > Sources are collected with `GLOB_RECURSE ... CONFIGURE_DEPENDS`, so CMake re-checks the source folders on every build and new files anywhere under `src/core`, `src/editor` or `src/player` are picked up automatically.
 
@@ -67,7 +67,7 @@ bin/
 
 Everything except the executables and DLLs is copied from `post-build-copy-to-bin/` by the build. Edit engine assets **there**, not in `bin/` — `bin/` is overwritten.
 
-> **⚠️ Running outside MSYS2**
+> **Running outside MSYS2**
 >
 > The executables need the GCC runtime DLLs (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`). Add `C:\msys64\ucrt64\bin` to `PATH` or copy them next to the exe. The publisher does **not** copy these into a game build yet — see [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
 

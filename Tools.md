@@ -24,7 +24,7 @@ Both tools are C# projects under `src/tools/`, built and run by CMake.
 
 Annotation reference and limitations: [Scripting](Scripting#exposing-c-to-lua).
 
-> **💡 Debugging the generator**
+> **Debugging the generator**
 >
 > Run the published exe by hand with the same three arguments (see `cmake/LuaBindingGenerator.cmake`) to see its full output. Failures are usually a new `#include` that doesn't resolve against `stubs/`.
 
@@ -44,7 +44,7 @@ Annotation reference and limitations: [Scripting](Scripting#exposing-c-to-lua).
 
 The scaffolder creates only the minimum (asset subfolders, `.engine_data/{settings,thumbnail_cache,temp}`, `.gitignore`, `.mtproj`). The editor fills in the rest on every open, so engine upgrades reach old projects.
 
-> **📝 Stale references**
+> **Stale references**
 >
 > `ProjectScaffolder` mentions `docs/project_format.md` (doesn't exist — see [Settings and Project Files](Settings-and-Project-Files)). `MeteorLauncher.cmake` says the editor starts the launcher when opened without a project; the editor doesn't do that today.
 

@@ -4,7 +4,7 @@ Meteor is an experimental 3D game engine and editor written in **C++20** on **Op
 
 This wiki is both the **getting-started guide** and the **tech bible**: how to build and use the engine, and how every part of it works inside.
 
-> **⚠️ Still experimental**
+> **Still experimental**
 >
 > Breaking changes are expected, and some systems a typical game needs (mouse/gamepad input, game UI) are missing or unmerged. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
 
@@ -16,19 +16,19 @@ Editor, player, rendering, particles, physics, audio, Lua scripting, composition
 
 | Area | Status |
 |---|---|
-| Editor (Meteorite) | ✅ Docking UI, scene view + gizmos, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, play mode, hot reload, templates, compositions, publishing |
-| Rendering | ✅ Hybrid deferred pipeline, linear HDR, ambient/directional/point/spot lights (32 in view), cascaded + cached shadows, normal maps, emission, cutout, transparents, post-processing (SSAO, fog + volumetrics, DOF, bloom, FXAA, vignette), sprites, procedural + cubemap skies, `.mesl` draw and compute shaders · ❌ tonemapping, PBR |
-| Animation | ✅ Skeletal meshes, animation-only files, crossfades, culling modes, bone sockets, bone controls (look-at), `onPostAnimate` pose hook, GPU compute skinning with CPU fallback, edit-mode preview · ❌ state machine, blend trees, root motion, retargeting, IK |
-| Particles | ✅ CPU-simulated, GPU-instanced emitters, 6 shapes, modules, sprite and mesh renderers, curve/gradient editors, multithreaded modules · ❌ timed bursts / looping, collisions, GPU simulation |
-| Physics (Jolt) | ✅ 6 shapes, static/dynamic/kinematic, layers + matrix, triggers, collision events, forces, raycasts (C++) · ❌ compound shapes, joints, character controller |
-| Audio (miniaudio) | ✅ 2D/3D sources, listener, streaming/preload, Doppler · ❌ mixer, effects |
-| Scripting (Lua 5.4) | ✅ Behaviours, lifecycle + physics + animation callbacks, `import`, casting, per-entity tuning, generated bindings + VS Code autocomplete |
-| Assets | ✅ GUID `.meta` references, importers, hot reload, dependency rebuilds, one model importer with Static / Skeletal / Animation-only modes |
-| Prefabs | ✅ Compositions (`.comp`) with sync/modified/out-of-date tracking |
-| Publishing | ✅ Packaged builds (`.manifest` + `.pak`), lazy loading, embedded read-only settings, player settings incl. fullscreen |
-| Input | ⚠️ Keyboard only on `master` |
-| Game UI | 🚧 RmlUi-based UI on the `ui` branch, not merged |
-| Plugins, networking | ❌ Not started |
+| Editor (Meteorite) | Yes: Docking UI, scene view + gizmos, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, play mode, hot reload, templates, compositions, publishing |
+| Rendering | Yes: Hybrid deferred pipeline, linear HDR, ambient/directional/point/spot lights (32 in view), cascaded + cached shadows, normal maps, emission, cutout, transparents, post-processing (SSAO, fog + volumetrics, DOF, bloom, FXAA, vignette), sprites, procedural + cubemap skies, `.mesl` draw and compute shaders; missing: tonemapping, PBR |
+| Animation | Yes: Skeletal meshes, animation-only files, crossfades, culling modes, bone sockets, bone controls (look-at), `onPostAnimate` pose hook, GPU compute skinning with CPU fallback, edit-mode preview; missing: state machine, blend trees, root motion, retargeting, IK |
+| Particles | Yes: CPU-simulated, GPU-instanced emitters, 6 shapes, modules, sprite and mesh renderers, curve/gradient editors, multithreaded modules; missing: timed bursts / looping, collisions, GPU simulation |
+| Physics (Jolt) | Yes: 6 shapes, static/dynamic/kinematic, layers + matrix, triggers, collision events, forces, raycasts (C++); missing: compound shapes, joints, character controller |
+| Audio (miniaudio) | Yes: 2D/3D sources, listener, streaming/preload, Doppler; missing: mixer, effects |
+| Scripting (Lua 5.4) | Yes: Behaviours, lifecycle + physics + animation callbacks, `import`, casting, per-entity tuning, generated bindings + VS Code autocomplete |
+| Assets | Yes: GUID `.meta` references, importers, hot reload, dependency rebuilds, one model importer with Static / Skeletal / Animation-only modes |
+| Prefabs | Yes: Compositions (`.comp`) with sync/modified/out-of-date tracking |
+| Publishing | Yes: Packaged builds (`.manifest` + `.pak`), lazy loading, embedded read-only settings, player settings incl. fullscreen |
+| Input | Partial: Keyboard only on `master` |
+| Game UI | In progress: RmlUi-based UI on the `ui` branch, not merged |
+| Plugins, networking | No: Not started |
 
 Full lists: [Features](Features) · [Roadmap](Roadmap).
 

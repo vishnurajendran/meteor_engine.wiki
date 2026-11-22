@@ -5,7 +5,7 @@ Code: `src/core/engine/scripting/`, engine Lua modules in `post-build-copy-to-bi
 
 How to *write* scripts: [Scripting Guide](Guide-Scripting). This note is about how the system works.
 
-> **📝 History**
+> **History**
 >
 > The original plan compared C#, AngelScript, Python and visual scripting ([Scripting-Engine](Scripting)). Lua won: tiny, embeddable, fast to iterate on, and sol2 makes binding easy. A visual graph is still an idea (`src/editor/scriptgraph/` is an empty placeholder).
 
@@ -155,7 +155,7 @@ A .NET 8 tool run by CMake ([Tools](Tools#lua-binding-generator)):
 
 Vector returns are copied into plain Lua tables. Things the generator can't express are bound by hand in `scripting/bindings/` (`log_bindings.h`, `math_bindings.h`, `asset_bindings.h`) and `lua/script_access_bingings.h` (`getScript()`), registered after the generated ones in `MLuaEngineBindings::BindEngineAPI`.
 
-> **⚠️ Stub headers**
+> **Stub headers**
 >
 > Anything included by an annotated header must resolve against the stubs. If you add a new include to a bound header and the generator fails, add a stub or move the include into the `.cpp` (see `lua_script_declaration.h` for why it is kept minimal).
 

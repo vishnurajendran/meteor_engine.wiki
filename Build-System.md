@@ -24,7 +24,7 @@ Everything is in the root `CMakeLists.txt` (CMake 3.26+, C++20), plus `src/tools
 | Lua | 5.4.7 (tarball) | static (`lua_static`) | Scripting |
 | sol2 | v3.3.0 | header-only | Lua binding |
 
-> **⚠️ Floating versions**
+> **Floating versions**
 >
 > GLM, ImGuizmo, ImGuiFileDialog and serialized_class track `master`. A fresh clone can pull breaking changes. Pinning them to commits is on the tech-debt list.
 
@@ -45,7 +45,7 @@ Everything is in the root `CMakeLists.txt` (CMake 3.26+, C++20), plus `src/tools
 - `src/core/memory/heap_tracker.cpp` replaces the global `operator new`/`delete` for each executable. No other file may define them ([Memory Management](Memory-Management#the-c-heap-tracker)).
 - macOS / Linux branches exist (CoreGraphics / X11 linking), but nothing is tested outside Windows.
 
-> **ℹ️ Why `CopyCommonAssets` is its own target**
+> **Why `CopyCommonAssets` is its own target**
 >
 > Both executables used to copy `common/` in their post-build steps. When both finished linking together, two copies wrote the same files at once and one failed on Windows. Now one target copies once (`copy_directory_if_different`) and both executables depend on it.
 

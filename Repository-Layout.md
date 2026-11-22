@@ -65,7 +65,7 @@ meteor_engine/
 | `graphics/core/shader/` | `MShaderBase` / `MStandardShader` / `MComputeShader`, `.mesl` asset, shader compiler, default (white) textures | [Rendering](Rendering) |
 | `graphics/core/material/` | `MMaterial`, `.material` asset | [Rendering](Rendering) |
 
-> **📝 Leftover folder**
+> **Leftover folder**
 >
 > `src/core/tools/lua_binding_generator/` contains only IDE files. The real generator is `src/tools/lua_binding_generator/`.
 

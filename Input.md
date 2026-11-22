@@ -26,7 +26,7 @@ Key state lives in the **input subsystem** (`IInputSubsystem`, SFML implementati
 | Editor | `MImGuiWindow::drawGUI` → `input->poll()` | Then editor shortcuts are dispatched (skipped while typing in a text field or publishing) |
 | Player | Start of `MPlayerApplication::run`, before physics and scene updates | When the window has no focus, `input->releaseAll()` makes every key read as released |
 
-> **📝 Why the focus check**
+> **Why the focus check**
 >
 > SFML reads keys system-wide. Without the check, typing in another window would move the player. A key held when focus is lost reports a release.
 

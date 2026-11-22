@@ -66,7 +66,7 @@ flowchart TB
 - **Simulating:** the body drives the entity. After each fixed step the entity records the body's pose. Once per frame it sets its transform to a blend of the last two poses (`alpha` = accumulator / step), so motion is smooth at any frame rate.
 - Axis locks (movement/rotation constraints) are applied by zeroing velocity components after each step.
 
-> **⚠️ Moving kinematic bodies from scripts**
+> **Moving kinematic bodies from scripts**
 >
 > While simulating, the entity's transform is overwritten from the body every frame. Setting an entity's position therefore doesn't move a kinematic body. Drive kinematic bodies through velocity, or extend the entity with a "move kinematic" call that uses `ICollisionBody::setPositionAndRotation`. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
 

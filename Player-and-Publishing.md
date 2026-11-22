@@ -3,7 +3,7 @@ Back to [Home](Home) · Prev: [Editor (Meteorite)](Editor-Meteorite) · Next: [T
 
 Code: `src/player/`, `src/core/package/`, `src/editor/publishing/`, `src/editor/window/menubar/default/file/publish_game/`. User guide: [Publishing Guide](Guide-Publishing).
 
-> **📝 History**
+> **History**
 >
 > Publishing grew out of the standalone `asset_packer` experiment (a pak + path table). The format was redesigned inside the engine: one shared format header, GUID and path tables, build ids, embedded settings, core assets. See [Build-Pipeline](Player-and-Publishing) for the design notes.
 
@@ -68,7 +68,7 @@ Thread safety: every read opens its own file handle. The loaded-asset cache hold
 - **Development (no manifest):** behaves exactly like `MAssetManager` (imports everything).
 - `listAssetPaths()` lists the whole package, so `MAssetManager.getAssetPaths()` in Lua sees everything, loaded or not.
 
-> **⚠️ First-use hitches**
+> **First-use hitches**
 >
 > An asset first touched during gameplay is imported on that frame. Most assets load during scene load, but a scene-level preload pass is not implemented yet.
 
