@@ -69,7 +69,7 @@ Everything except the executables and DLLs is copied from `post-build-copy-to-bi
 
 > **Running outside MSYS2**
 >
-> The executables need the GCC runtime DLLs (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`). Add `C:\msys64\ucrt64\bin` to `PATH` or copy them next to the exe. The publisher does **not** copy these into a game build yet — see [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
+> The executables need the GCC runtime DLLs (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`). Add `C:\msys64\ucrt64\bin` to `PATH` or copy them next to the exe. The publisher does **not** copy these into a game build yet.
 
 ## Running
 

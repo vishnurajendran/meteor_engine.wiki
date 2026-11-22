@@ -6,7 +6,7 @@ This wiki is both the **getting-started guide** and the **tech bible**: how to b
 
 > **Still experimental**
 >
-> Breaking changes are expected, and some systems a typical game needs (mouse/gamepad input, game UI) are missing or unmerged. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
+> Breaking changes are expected, and some systems a typical game needs (mouse/gamepad input, game UI) are missing or unmerged. See the [Roadmap](Roadmap).
 
 ![Meteorite editor](https://i.postimg.cc/BnStPZv6/Screenshot-2026-11-10-005517.png)
 
@@ -94,7 +94,6 @@ If you are new to the code, read the first three in order, then jump to whatever
 **Reference**
 - [File Format Reference](File-Format-Reference) — every file format Meteor reads or writes
 - [Conventions and Style](Conventions-and-Style) — naming, macros, threading rules, logging
-- [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt) — bugs, limits, cleanup candidates
 - [Glossary](Glossary)
 
 ## Tech stack

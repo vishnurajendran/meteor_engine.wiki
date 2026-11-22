@@ -26,7 +26,7 @@ Everything is in the root `CMakeLists.txt` (CMake 3.26+, C++20), plus `src/tools
 
 > **Floating versions**
 >
-> GLM, ImGuizmo, ImGuiFileDialog and serialized_class track `master`. A fresh clone can pull breaking changes. Pinning them to commits is on the tech-debt list.
+> GLM, ImGuizmo, ImGuiFileDialog and serialized_class track `master`. A fresh clone can pull breaking changes.
 
 ## Targets
 

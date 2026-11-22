@@ -123,10 +123,6 @@ Written by the editor:
 Also read (legacy / hand-written): `<material name="…" mode="lit"><shader path="…"/>…</material>`.
 Property `type` uses the shader property type names. Non-texture properties with empty values are skipped. Missing render/blend/double-sided/write-depth elements default to opaque / alpha / false / false.
 
-> **`type="col"`**
->
-> `meteor_assets/engine_assets/materials/lit_default.material` (the material given to **Add → Primitives**) uses `type="col"` and `type="tex2D"`. `tex2D` parses (case-insensitive), but **`col` isn't a recognised type**, so its `_color` is silently dropped and the shader default (white) is used. Use `color`. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
-
 ## Cubemap (.skybox)
 ```xml
 <cubemap name="Space">

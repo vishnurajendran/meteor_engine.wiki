@@ -1,5 +1,5 @@
 
-Back to [Home](Home) · Prev: [File Format Reference](File-Format-Reference) · Next: [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt)
+Back to [Home](Home) · Prev: [File Format Reference](File-Format-Reference) · Next: [Glossary](Glossary)
 
 ## Naming
 

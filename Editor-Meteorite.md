@@ -150,7 +150,7 @@ Nothing changed during play is kept. Duplicating during play copies runtime stat
 
 ## Project management
 `MEditorProjectManager` (`src/editor/project/`) — see [Settings and Project Files](Settings-and-Project-Files#project-folder-layout):
-- `prepare()`: read `.mtproj`, create folders, sync engine scripting data into the project (`.engine_data/scripting`, except the per-project script index), write `.vscode/settings.json` once, seed `imgui.ini` once (**now unused** — the editor keeps layouts in `.layout` files; see [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt)).
+- `prepare()`: read `.mtproj`, create folders, sync engine scripting data into the project (`.engine_data/scripting`, except the per-project script index), write `.vscode/settings.json` once, seed `imgui.ini` once (**now unused** — the editor keeps layouts in `.layout` files).
 - `applyToAssetManager()`: project + engine routed source, `__PROJECT_NAME__` token, project templates folder.
 - `syncScriptIndex()`: rewrite `.engine_data/scripting/symbols/lua/script_index.lua` when scripts change (only if the text differs, so LuaLS doesn't re-index needlessly).
 

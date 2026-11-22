@@ -180,5 +180,5 @@ Public fields (numbers, booleans, strings, names not starting with `_`) appear i
 
 ## Limits to know
 - One script per entity. To combine behaviours, use child entities or have one script `import` helpers.
-- No raycasts, mouse input, spawning entities or timers from Lua yet ([Known Issues and Tech Debt](Known-Issues-and-Tech-Debt)).
+- No raycasts, mouse input, spawning entities or timers from Lua yet ([Roadmap](Roadmap)).
 - `dt` is real (wall-clock) seconds since the previous frame, capped at 0.25 s. Very long frames (a hitch, dragging the window) are counted as 0.25 s.

@@ -1,4 +1,4 @@
-*Updated November 2026. Known bugs and debt: [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).*
+*Updated November 2026.*
 
 ## In progress
 - **Game UI** — a UI subsystem powered by [RmlUi](https://github.com/mikke89/RmlUi) (`.rml` / `.rcss` documents, UI widget assets, fonts, a `WidgetBehaviour` Lua base, a UI render stage, mouse cursor input). On the `ui` branch since 22 November 2026, **not merged** into `master` yet; this wiki documents `master`.

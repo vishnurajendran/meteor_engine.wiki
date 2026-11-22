@@ -188,7 +188,6 @@ Shared helpers for stages: `SFullscreenQuad` (`fullscreen_quad.h`), `MShadowInpu
 - **Directional — cascaded shadow maps.** The view up to `shadowDistance` is split into `cascadeCount` (1–4) depth ranges; `cascadeSplit` blends between equal (0) and logarithmic (1) splits (default 0.75). Each cascade gets a **2048²** layer of one `GL_TEXTURE_2D_ARRAY` (`SShadowBuffer::CASCADE_RESOLUTION`, `MAX_CASCADES = 4`, must match the shader).
 - **Spot (≤4) and point (≤4, cubemaps)**, **1024²** each (`initDynamicShadows(1024)` in `MShadowStage::init`). Maps are **cached and updated on a rolling basis**: a light keeps its slot while it stays selected, and only `SPOT_UPDATES_PER_FRAME = 2` spot and `POINT_UPDATES_PER_FRAME = 1` point maps (6 scene passes each) re-render per frame — new owners first, then lights that moved/turned/changed range, then the oldest. A light waiting for its first render casts no shadow; moving objects' shadows in cached maps lag by a few frames.
 - Alpha-cutout materials cut out of shadow maps too (`bindCutoutInputs`), so a leaf quad doesn't cast a solid square.
-- The `shadowResolution` engine setting is still **ignored** ([Known Issues and Tech Debt](Known-Issues-and-Tech-Debt)).
 
 ## Transparents
 

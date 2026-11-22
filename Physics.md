@@ -68,7 +68,7 @@ flowchart TB
 
 > **Moving kinematic bodies from scripts**
 >
-> While simulating, the entity's transform is overwritten from the body every frame. Setting an entity's position therefore doesn't move a kinematic body. Drive kinematic bodies through velocity, or extend the entity with a "move kinematic" call that uses `ICollisionBody::setPositionAndRotation`. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
+> While simulating, the entity's transform is overwritten from the body every frame. Setting an entity's position therefore doesn't move a kinematic body. Drive kinematic bodies through velocity, or extend the entity with a "move kinematic" call that uses `ICollisionBody::setPositionAndRotation`.
 
 ## The engine — `MJoltPhysicsEngine`
 

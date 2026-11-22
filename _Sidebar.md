@@ -36,5 +36,4 @@
 **Reference**
 - [File Format Reference](File-Format-Reference)
 - [Conventions and Style](Conventions-and-Style)
-- [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt)
 - [Glossary](Glossary)

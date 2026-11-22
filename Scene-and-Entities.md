@@ -44,10 +44,6 @@ Holds:
 | `postPhysicsStep(dt)` | `onPhysicsStepped(dt)` (started entities) |
 | `interpolatePhysics(a)` | `onPhysicsInterpolate(a)` (started entities) |
 
-> **Log spam in `fixedUpdate`**
->
-> `MScene::fixedUpdate` logs `"NON TICK: <name>"` for every entity with `canTick == false`, every fixed step. See [Known Issues and Tech Debt](Known-Issues-and-Tech-Debt).
-
 ## Entity lifecycle
 
 ```mermaid
