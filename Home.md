@@ -10,31 +10,36 @@ This wiki is both the **getting-started guide** and the **tech bible**: how to b
 
 ![Meteorite editor](https://i.postimg.cc/BnStPZv6/Screenshot-2026-11-10-005517.png)
 
-## Where things stand (November 2026)
+## Where things stand (December 2026)
 
-Editor, player, rendering, particles, physics, audio, Lua scripting, compositions (prefabs), publishing and — new this month — **skeletal animation** and **game UI** (RmlUi) with **mouse input** all work end to end on `master`. November also brought the rebuilt render pipeline (prepass + fullscreen lighting, linear HDR, transparents, cascaded shadows, post-processing, sprites), the job system, compute shaders and a standalone profiler window.
+Editor, player, rendering, particles, physics, audio, Lua scripting, compositions (prefabs), publishing, skeletal animation and game UI (RmlUi) all work end to end. New since late November:
+- **Editor:** undo/redo, internal copy/cut/paste, Project and Editor Settings windows, a splash screen, Q/W/E gizmo keys, a References window, and a two-pane **Publish** window.
+- **Assets:** lazy loading in the editor, a project-wide **reference map**, unloading of unused assets (ref-counted eviction), and **data tables** (`.csv`) with a Table Editor.
+- **Publishing:** packs only what the chosen scenes need, plus always-packed folders. Fixed render resolution from Player Settings.
+- **Runtime:** particle materials and play/pause/stop, physics freeze axes, kinematic bodies that follow their entity and per-pair contact events, UI scaling to a reference resolution, shader time/scroll globals, and log files.
+- **Build:** a shared core library, precompiled headers and sharded bindings for much faster builds. The tools now use .NET 10.
 
 | Area | Status |
 |---|---|
-| Editor (Meteorite) | Yes: Docking UI, scene view + gizmos + buffer views, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, UI debugger, play mode, hot reload, templates, compositions, publishing |
-| Rendering | Yes: Hybrid deferred pipeline, linear HDR, ambient/directional/point/spot lights (32 in view), cascaded + cached shadows, normal maps, emission, cutout, transparents, post-processing (SSAO, fog + volumetrics, DOF, bloom, FXAA, vignette), sprites, procedural + cubemap skies, `.mesl` draw and compute shaders; missing: tonemapping, PBR |
+| Editor (Meteorite) | Yes: Docking UI, scene view + gizmos + buffer views, hierarchy, inspectors, asset browser with thumbnails, console, memory and profiler windows, UI debugger, play mode, hot reload, templates, compositions, undo/redo, settings windows, references graph, table editor, publishing |
+| Rendering | Yes: Hybrid deferred pipeline, linear HDR, ambient/directional/point/spot lights (32 in view), cascaded + cached shadows, normal maps, emission, cutout, transparents, post-processing (SSAO, fog + volumetrics, DOF, bloom, FXAA, vignette), sprites, procedural + cubemap skies, `.mesl` draw and compute shaders with time/scroll globals; missing: tonemapping, PBR |
 | Animation | Yes: Skeletal meshes, animation-only files, crossfades, culling modes, bone sockets, bone controls (look-at), `onPostAnimate` pose hook, GPU compute skinning with CPU fallback, edit-mode preview; missing: state machine, blend trees, root motion, retargeting, IK |
-| Particles | Yes: CPU-simulated, GPU-instanced emitters, 6 shapes, modules, sprite and mesh renderers, curve/gradient editors, multithreaded modules; missing: timed bursts / looping, collisions, GPU simulation |
-| Physics (Jolt) | Yes: 6 shapes, static/dynamic/kinematic, layers + matrix, triggers, collision events, forces, raycasts (C++); missing: compound shapes, joints, character controller |
+| Particles | Yes: CPU-simulated, GPU-instanced emitters, 6 shapes, modules, sprite and mesh renderers with particle materials and alignment, play/pause/stop, looping/duration, curve/gradient editors, multithreaded modules; missing: timed bursts, collisions, GPU simulation |
+| Physics (Jolt) | Yes: 6 shapes, static/dynamic/kinematic, freeze axes, layers + matrix (Project Settings), triggers, per-pair collision events, forces, raycasts (C++); missing: compound shapes, joints, character controller |
 | Audio (miniaudio) | Yes: 2D/3D sources, listener, streaming/preload, Doppler; missing: mixer, effects |
 | Scripting (Lua 5.4) | Yes: Behaviours and widget behaviours, lifecycle + physics + animation + UI callbacks, `import`, casting, per-entity tuning, generated bindings + VS Code autocomplete |
-| Assets | Yes: GUID `.meta` references, importers, hot reload, dependency rebuilds, one model importer with Static / Skeletal / Animation-only modes |
+| Assets | Yes: GUID `.meta` references, importers, hot reload, dependency rebuilds, one model importer with Static / Skeletal / Animation-only modes, lazy loading, reference map, ref-counted eviction, data tables (`.csv`) |
 | Prefabs | Yes: Compositions (`.comp`) with sync/modified/out-of-date tracking |
-| Publishing | Yes: Packaged builds (`.manifest` + `.pak`), lazy loading, embedded read-only settings, player settings incl. fullscreen |
+| Publishing | Yes: Packaged builds (`.manifest` + `.pak`) holding only what the chosen scenes reference, lazy loading, embedded read-only settings, player settings incl. fullscreen and fixed render resolution, runtime DLLs included |
 | Input | Yes: Keyboard, mouse (position, delta, buttons, wheel), cursor visibility and lock, UI-consumption queries; missing: gamepads, action mapping |
-| Game UI (RmlUi) | Yes: `.muia` widgets (`.rml` + `.rcss` + Lua `WidgetBehaviour`), nested widgets, events, fonts, z-ordered layers, hot reload, pause-friendly, UI debugger; missing: world-space UI, multiple viewports |
+| Game UI (RmlUi) | Yes: `.muia` widgets (`.rml` + `.rcss` + Lua `WidgetBehaviour`), nested widgets, events, fonts, z-ordered layers, scaling to a reference resolution, hot reload, pause-friendly, UI debugger; missing: world-space UI, multiple viewports |
 | Plugins, networking | No: Not started |
 
 Full lists: [Features](Features) · [Roadmap](Roadmap).
 
 ## Getting started in five minutes
 
-1. Install **MSYS2 UCRT64** (`gcc`, `cmake`, `ninja`), **Git**, the **.NET 8 SDK** (binding generator — required) and optionally the **.NET 9 SDK** (launcher).
+1. Install **MSYS2 UCRT64** (`gcc`, `cmake`, `ninja`), **Git** and the **.NET 10 SDK** (binding generator — required; launcher).
 2. Build:
    ```sh
    git clone https://github.com/vishnurajendran/meteor_engine.git
@@ -75,7 +80,8 @@ If you are new to the code, read the first three in order, then jump to whatever
 
 **Runtime modules**
 - [Scene and Entities](Scene-and-Entities) — scenes, spatial entities, lifecycle, scene files
-- [Asset System](Asset-System) — assets, importers, GUIDs, handles, sources, hot reload
+- [Asset System](Asset-System) — assets, importers, GUIDs, handles, sources, hot reload, lazy loading, reference map, eviction
+- [Data Tables](Data-Tables) — `.csv` data assets and the Table Editor
 - [Rendering](Rendering) — pipeline, stages, lighting, shadows, transparents, post-processing, sprites, shaders, materials
 - [Animation](Animation) — skeletal meshes, clips, playback, sockets, bone controls, skinning
 - [Particles](Particles) — emitters, modules, instanced particle rendering
@@ -85,14 +91,14 @@ If you are new to the code, read the first three in order, then jump to whatever
 - [Scripting](Scripting) — Lua runtime, classes, import, bindings, the generator
 - [Compositions (Prefabs)](Compositions-Prefabs) — `.comp` assets and instances
 - [Input](Input) — keyboard, mouse and cursor
-- [Settings and Project Files](Settings-and-Project-Files) — engine, editor, player, physics settings; `.mtproj`
+- [Settings and Project Files](Settings-and-Project-Files) — engine, editor, player, physics settings, settings windows; `.mtproj`
 
 **Applications and tooling**
-- [Editor (Meteorite)](Editor-Meteorite) — windows, layouts, inspectors, menus, play mode, project management
-- [Debugging Tools](Debugging-Tools) — buffer views, Profiler window, Memory window, UI debugger
-- [Player and Publishing](Player-and-Publishing) — packaging, the `.manifest`/`.pak` format, lazy loading
+- [Editor (Meteorite)](Editor-Meteorite) — windows, layouts, inspectors, menus, undo/redo, settings windows, play mode, project management
+- [Debugging Tools](Debugging-Tools) — buffer views, Profiler window, Memory window, UI debugger, log files
+- [Player and Publishing](Player-and-Publishing) — the Publish window, what gets packed, the `.manifest`/`.pak` format, lazy loading, render resolution
 - [Tools](Tools) — Lua binding generator, project launcher
-- [Build System](Build-System) — CMake, dependencies, code generation, output layout
+- [Build System](Build-System) — CMake, dependencies, shared core, precompiled headers, code generation, runtime DLLs
 
 **Reference**
 - [File Format Reference](File-Format-Reference) — every file format Meteor reads or writes
@@ -106,7 +112,8 @@ If you are new to the code, read the first three in order, then jump to whatever
 | Language | C++20 (MinGW-w64 GCC, MSYS2 UCRT64) |
 | Rendering | OpenGL 4.6, GLEW, GLM, stb |
 | Windowing / input | SFML 3 |
-| Editor UI | Dear ImGui (docking), ImGui-SFML, ImGuizmo, ImGuiFileDialog |
+| Editor UI | Dear ImGui (docking), ImGui-SFML, ImGuizmo, ImGuiFileDialog, imnodes |
+| Undo history | diff-match-patch (C++ STL port) |
 | Game UI | RmlUi 6.1 (FreeType from SFML) |
 | Physics | Jolt Physics 5.5 |
 | Audio | miniaudio 0.11 |
@@ -114,10 +121,10 @@ If you are new to the code, read the first three in order, then jump to whatever
 | Model loading | Assimp 6 (glTF, OBJ, FBX) |
 | Serialisation | pugixml, [Serialized Class](https://github.com/vishnurajendran/serialized_class) |
 | Logging | spdlog |
-| Tooling | .NET 8 (binding generator, libclang), .NET 9 WPF (launcher) |
+| Tooling | .NET 10 (binding generator with libclang; WPF launcher) |
 
 ## Goals
 
 Meteor is primarily a **learning and experimentation** project, focused on a modular rendering architecture, clean separation between engine and editor, a scalable asset pipeline and a tooling-first workflow. Performance and memory use are not fully optimised yet, and APIs change as systems are rewritten.
 
-*This wiki documents `master` as of 22 November 2026 (after PR #28, game UI).*
+*This wiki documents the engine as of 6 December 2026: `master` after PR #30, plus the `bug-fixes` branch up to commit `cde6cc9` (lazy loading, reference map, eviction, the new Publish window, fixed render resolution).*

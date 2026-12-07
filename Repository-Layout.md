@@ -5,11 +5,12 @@ Back to [Home](Home) · Prev: [Getting Started](Getting-Started) · Next: [Archi
 
 ```
 meteor_engine/
-├── CMakeLists.txt              the whole build (see [[18 Build System]])
+├── CMakeLists.txt              the whole build (see [Build System](Build-System))
+├── cmake/                      CheckSharedCore, CopyRuntimeDlls, FindFreetype
 ├── src/
 │   ├── main.cpp                entry point shared by editor and player
 │   ├── default_engine_icon_paths.h
-│   ├── core/                   THE ENGINE — compiled into both editor and player
+│   ├── core/                   THE ENGINE — compiled once into meteor_core, linked into editor and player
 │   ├── editor/                 Meteorite only
 │   ├── player/                 MeteorPlayer only
 │   └── tools/                  C# tools: lua_binding_generator, launcher
@@ -29,6 +30,7 @@ meteor_engine/
 | `application/` | `MApplication`, the abstract app the editor/player implement | [Architecture Overview](Architecture-Overview) |
 | `object/` | `MObject`, `MTypeInfo`, `MObjectPtr`, ref-count "GC" | [Core Foundations](Core-Foundations) |
 | `memory/` | Memory subsystem, pooled allocator (`mnew<T>`), C++ heap tracker, process memory query | [Memory Management](Memory-Management) |
+| `engine_version.h` | `ENGINE_VERSION`, from `project(... VERSION ...)` | [Build System](Build-System#engine-version) |
 | `utils/` | `SString`, logger, delegates, GUIDs, paths, file IO, math (glm aliases), AABB, frustum, curves/gradients, `parallel_for.h` | [Core Foundations](Core-Foundations) |
 | `window/simple/` | `MWindow` (SFML window + GL context) | [Rendering](Rendering) |
 | `project/` | `SProjectDescriptor` (`.mtproj`) | [Settings and Project Files](Settings-and-Project-Files) |
@@ -37,9 +39,11 @@ meteor_engine/
 | `engine/subsystem/` | `IEngineSubSystem`, `MEngineSubsystemRegistry` | [Subsystems and Domains](Subsystems-and-Domains) |
 | `engine/domain/` | Engine domains (edit vs play isolation) | [Subsystems and Domains](Subsystems-and-Domains) |
 | `engine/jobs/` | `MJobSystem` thread pool | [Job System](Job-System) |
+| `engine/logging/` | `MLoggingSubsystem` — log files | [Debugging Tools](Debugging-Tools#log-files) |
 | `engine/entities/` | `MSpatialEntity`, entity type registry, class macros | [Scene and Entities](Scene-and-Entities) |
 | `engine/scene/` | `MScene`, `MSceneManager`, scene asset + serialiser | [Scene and Entities](Scene-and-Entities) |
-| `engine/assetmanagement/` | Assets, importers, manager, handles, sources | [Asset System](Asset-System) |
+| `engine/assetmanagement/` | Assets, importers, manager (lazy loading, eviction), handles, sources | [Asset System](Asset-System) |
+| `engine/data/data_assets/` | `MDataAsset`, `MTableDataAsset` (`.csv`) and importer | [Data Tables](Data-Tables) |
 | `engine/3d/common/` | `MMeshEntityBase` (material slots, bounds, shadows), `SVertex` | [Animation](Animation#entities) |
 | `engine/3d/model/` | `MModelAssetImporter`, `SModelImportSettings` — one importer for every model file | [Animation](Animation#importing-models) |
 | `engine/3d/staticmesh/` | Static mesh asset (Assimp) and entity | [Rendering](Rendering) |
@@ -60,9 +64,9 @@ meteor_engine/
 | `engine/scripting/` | Lua runtime, bindings, script assets/instances | [Scripting](Scripting) |
 | `engine/composition/` | `.comp` prefab assets + utility | [Compositions (Prefabs)](Compositions-Prefabs) |
 | `engine/input/` | `SInput` keyboard state | [Input](Input) |
-| `engine/settings/` | Engine, player, physics-layer settings classes | [Settings and Project Files](Settings-and-Project-Files) |
+| `engine/settings/` | Engine, player, physics settings classes | [Settings and Project Files](Settings-and-Project-Files) |
 | `engine/engine_statics.*` | Global access to loaded settings | [Settings and Project Files](Settings-and-Project-Files) |
-| `graphics/core/render-pipeline/` | Pipeline, stages, buffers, render items, lighting system, `attachments/`, `postprocess/` (stack, registry, `effects/`), view data, shadow/cutout inputs | [Rendering](Rendering) |
+| `graphics/core/render-pipeline/` | Pipeline, stages, buffers, render items, lighting system, `shader_globals` (per-frame shader UBO), `attachments/`, `postprocess/` (stack, registry, `effects/`), view data, shadow/cutout inputs | [Rendering](Rendering) |
 | `graphics/core/color_space.h` | sRGB ⇄ linear | [Rendering](Rendering#colour-space) |
 | `graphics/core/shader/` | `MShaderBase` / `MStandardShader` / `MComputeShader`, `.mesl` asset, shader compiler, default (white) textures | [Rendering](Rendering) |
 | `graphics/core/material/` | `MMaterial`, `.material` asset | [Rendering](Rendering) |
@@ -78,13 +82,14 @@ meteor_engine/
 | `app/` | `MEditorApplication`, play-mode `MEditorSimulationManagerSubsystem`, shortcut listener |
 | `window/imgui/` | `MImGuiWindow` (the editor window), sub-window base, play/stop buttons |
 | `window/menubar/` | Menu bar tree + every menu item (File, Edit, Add Entity, Help) |
-| `editorwindows/` | Scene view, hierarchy, inspector (+ per-type drawers, incl. sprite, post-process, particles; `controls/` for field rows, asset pickers, curve/gradient editors), asset browser, console, memory; `registry/` holds `MEditorSubWindowRegistry` (window registration, Window menu, layouts) |
-| `editorassetmanager/` | Editor asset manager: file watcher, templates, thumbnails, directory tree |
+| `editorwindows/` | Scene view, hierarchy, inspector (+ per-type drawers, incl. sprite, post-process, particles; `controls/` for field rows, asset pickers, curve/gradient editors), asset browser, console, memory, profiler; `references/` (References graph), `tableeditor/` (Table Editor), `settings/` (Project/Editor Settings windows and `pages/`); `registry/` holds `MEditorSubWindowRegistry` (window registration, Window menu, layouts) |
+| `editorassetmanager/` | Editor asset manager: lazy loading, file watcher, templates and asset creators, thumbnails, directory tree; `references/` holds `MAssetReferenceMap` (`references.map`) |
 | `editorscenemanager/` | Editor scene manager + the fly camera |
 | `editorrenderstages/` | Editor-only render stages (gizmos) |
 | `project/` | `MEditorProjectManager` — opens/prepares projects |
-| `publishing/` | `MGamePublisher` — builds a published game |
-| `editor_utils/`, `helper/` | Duplication, cut/copy/paste clipboard, drag-drop spawning, VS Code / explorer helpers, scene IO |
+| `publishing/` | `MGamePublisher` (builds a published game), the publish plan (what gets packed) and the two-pane Publish window |
+| `editor_utils/` | `MEditorUtilitySubsystem`: undo/redo (entity snapshots + `diff_patch`), internal clipboard, delete; duplication, drag-drop spawning, mesh swapping |
+| `helper/` | VS Code / explorer helpers, scene IO |
 | `settings/` | `MEditorSettings` |
 | `themes/` | ImGui themes |
 | `profiling/` | Profiler stats drawing (used by the Profiler window) |

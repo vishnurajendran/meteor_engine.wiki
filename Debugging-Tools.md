@@ -1,7 +1,7 @@
 
 Back to [Home](Home) · Prev: [Editor (Meteorite)](Editor-Meteorite) · Next: [Player and Publishing](Player-and-Publishing)
 
-The editor has built-in tools for finding out what the engine is doing: **buffer views** in the Scene view (what each render pass wrote), the **Profiler** window (where frame time goes), the **Memory** window (what is allocated) and the **UI debugger** (the game UI's elements and events). This page covers how to use each one and how they work inside.
+The editor has built-in tools for finding out what the engine is doing: **buffer views** in the Scene view (what each render pass wrote), the **Profiler** window (where frame time goes), the **Memory** window (what is allocated) and the **UI debugger** (the game UI's elements and events). Both the editor and published games also write **log files**. This page covers how to use each one and how they work inside.
 
 ```mermaid
 flowchart LR
@@ -156,6 +156,22 @@ Bytes are shown as B, KB or MB.
 - A new row for another library is one `registerExternalReporter(name, callback)` call; see [Memory Management](Memory-Management#adding-a-reporter-for-another-library).
 
 How the pools, the heap tracker and Jolt tracking work: [Memory Management](Memory-Management#what-is-tracked).
+
+## Log files
+
+`src/core/engine/logging/logging_subsystem.*` (`MLoggingSubsystem`)
+
+Every message from `MLOG` / `MWARN` / `MERROR` / `MVERBOSE` goes to the console, to the editor's Console window (`MLogger::onLog()` listeners) and to a file, one per run:
+
+```
+<project root>/logs/2026-12-06_21-05-53_Editor.log    editor
+<project root>/logs/2026-12-06_21-05-53_Player.log    player (next to the game in a published build)
+<working directory>/logs/…                            when no project is open
+```
+
+Errors include a stack trace. The logging subsystem is registered first by `MEngineSubsystemRegistry::init()`, so it is cleaned up last and records every other subsystem's shutdown. `MLogger` handles messages logged before the subsystem starts (they are kept and written to the top of the file) and after it stops (console only). Code keeps using `MLogger` and the macros, never the subsystem directly ([Core Foundations](Core-Foundations#logging-mlogger)).
+
+When something goes wrong in a published game, the `logs/` folder next to the exe is the first place to look: missing assets are reported there (`not in the package: …`, `failed to import …`).
 
 ## UI debugger
 

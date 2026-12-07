@@ -21,8 +21,7 @@ Meteor is developed and tested on **Windows** only.
   `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja`
 - **CMake 3.26+** and **Ninja** (CLion bundles both)
 - **Git** — CMake fetches every C++ dependency itself
-- **.NET 8 SDK** — builds and runs the Lua binding generator on **every** build. Without it the build fails.
-- **.NET 9 SDK** — builds the launcher. Skip it with `-DMETEOR_BUILD_LAUNCHER=OFF`.
+- **.NET 10 SDK** — builds and runs the Lua binding generator on **every** build (without it the build fails), and builds the launcher (skip that with `-DMETEOR_BUILD_LAUNCHER=OFF`).
 
 You do **not** install SFML, Jolt, Assimp, etc. yourself. See [Build System](Build-System) for the full list and versions.
 
@@ -49,8 +48,10 @@ The first configure + build takes a while because every dependency is downloaded
 |---|---|---|
 | `BUILD_EDITOR` | `ON` | Build `Meteorite` |
 | `BUILD_PLAYER` | `ON` | Build `MeteorPlayer` |
-| `METEOR_BUILD_LAUNCHER` | `ON` | Build the WPF launcher (needs .NET 9) |
+| `METEOR_BUILD_LAUNCHER` | `ON` | Build the WPF launcher (needs .NET 10) |
 | `METEOR_LAUNCHER_SELF_CONTAINED` | `OFF` | Bundle the .NET runtime into the launcher (~70 MB) |
+| `METEOR_PRECOMPILED_HEADERS` | `ON` | Precompiled headers for engine code ([Build System](Build-System#precompiled-headers)) |
+| `METEOR_BINDING_SHARDS` | `16` | Number of files the generated Lua bindings are split into, built in parallel |
 
 ## What ends up in `bin/`
 
@@ -58,6 +59,8 @@ The first configure + build takes a while because every dependency is downloaded
 bin/
 ├── Meteorite.exe, MeteorPlayer.exe, MeteorLauncher.exe
 ├── glew32.dll, libassimp-6.dll         shared dependencies
+├── libstdc++-6.dll, libgcc_s_seh-1.dll, libwinpthread-1.dll   MinGW runtime (copied by the build)
+├── Meteorite.dlls, MeteorPlayer.dlls   the DLLs each executable needs (read by the publisher)
 ├── meteor_assets/                      engine assets (shaders, default materials, icons, fonts)
 ├── .engine_data/scripting/             Lua engine modules + generated LuaLS API (meteor_api.lua)
 ├── templates/                          "Create" menu templates (editor only)
@@ -69,7 +72,7 @@ Everything except the executables and DLLs is copied from `post-build-copy-to-bi
 
 > **Running outside MSYS2**
 >
-> The executables need the GCC runtime DLLs (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`). Add `C:\msys64\ucrt64\bin` to `PATH` or copy them next to the exe. The publisher does **not** copy these into a game build yet.
+> The build copies every DLL the executables need into `bin/`, including the GCC runtime (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`), so `bin/` runs without MSYS2 on `PATH`. Published games get the same DLLs ([Build System](Build-System#runtime-dlls)).
 
 ## Running
 

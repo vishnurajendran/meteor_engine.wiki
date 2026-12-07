@@ -146,7 +146,7 @@ Rebuild: the generator runs before the C++ compile. Every bound class also gets 
 
 ### The generator (MeteorBindingGenerator)
 
-A .NET 8 tool run by CMake ([Tools](Tools#lua-binding-generator)):
+A .NET 10 tool run by CMake ([Tools](Tools#lua-binding-generator)):
 
 1. **Text scan** of every `src/**/*.h` for the annotations.
 2. **AST pass** with libclang (CppAst/ClangSharp) against **stub headers** (`src/tools/lua_binding_generator/stubs/`) to resolve exact types without the real third-party headers.

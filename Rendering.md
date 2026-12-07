@@ -1,5 +1,5 @@
 
-Back to [Home](Home) · Prev: [Asset System](Asset-System) · Next: [Physics](Physics)
+Back to [Home](Home) · Prev: [Data Tables](Data-Tables) · Next: [Physics](Physics)
 
 Code: `src/core/graphics/core/` (pipeline, stages, post-processing, shaders, materials), `src/core/engine/{camera,lighting,skybox,texture,3d,sprite,postprocess,particles,gizmos}`, `src/core/window/`
 
@@ -200,17 +200,19 @@ Shared helpers for stages: `SFullscreenQuad` (`fullscreen_quad.h`), `MShadowInpu
 - **Transparents:** `prepareDynamicLights(item.bounds)` queries the **BVH of light spheres** (`MLightScene`) per item, as before.
 - Shading (`meteor_lighting_utils.glsl`, `meteorSurfaceLighting(worldPos, N, cameraPos, metallic, smoothness)`): diffuse + **Blinn-Phong specular**. `smoothness` sets the highlight size, `metallic` shifts diffuse into specular (tinted by the base colour). Not physically based.
 - Common light fields: `color`, `intensity`, `range` (dynamic), `castsShadow`, `smoothShadow`.
+- With **no** ambient or directional light in the scene, the manager binds a static "disabled" UBO at that binding point. (Before, shaders read whatever was bound last — after a material thumbnail render that was the thumbnail's studio light, which then lit the scene.)
 
 ### Shadows
 
 - **Directional — cascaded shadow maps.** The view up to `shadowDistance` is split into `cascadeCount` (1–4) depth ranges; `cascadeSplit` blends between equal (0) and logarithmic (1) splits (default 0.75). Each cascade gets a **2048²** layer of one `GL_TEXTURE_2D_ARRAY` (`SShadowBuffer::CASCADE_RESOLUTION`, `MAX_CASCADES = 4`, must match the shader).
 - **Spot (≤4) and point (≤4, cubemaps)**, **1024²** each (`initDynamicShadows(1024)` in `MShadowStage::init`). Maps are **cached and updated on a rolling basis**: a light keeps its slot while it stays selected, and only `SPOT_UPDATES_PER_FRAME = 2` spot and `POINT_UPDATES_PER_FRAME = 1` point maps (6 scene passes each) re-render per frame — new owners first, then lights that moved/turned/changed range, then the oldest. A light waiting for its first render casts no shadow; moving objects' shadows in cached maps lag by a few frames.
 - Alpha-cutout materials cut out of shadow maps too (`bindCutoutInputs`), so a leaf quad doesn't cast a solid square.
+- **Normal offset** (`meteor_lighting_utils.glsl`): the lookup point is pushed off the surface along the normal by `texel × footprint × (1 + 2·sinθ)`, where `footprint` is the filter's reach in texels (the soft-shadow Poisson disk's spread, or 1 for hardware PCF) and θ is the light's angle to the surface. Every filter tap stays above the surface that cast it, so curved surfaces don't shadow themselves in texel-sized steps (worst at the day/night line of a sphere), while surfaces facing the light keep tight contact shadows.
 
 ## Transparents
 
 `MTransparentStage` draws `getTransparentItems()` into `BUFFER_SCENE` after the resolve:
-- Sorted **back to front** by bounds centre distance from the camera, every frame (per item, not per triangle).
+- Sorted **back to front** by bounds centre distance from the camera, every frame (per item, not per triangle). The sort is **stable against float noise**: distances are compared coarsely (low mantissa bits dropped, ~0.01%), ties draw the **smaller** item first, then keep the original order. Concentric shells (a planet's clouds and atmosphere), whose centres jitter as they rotate, no longer swap order and flicker.
 - **Forward lit**: the material's shader calls `meteorSurfaceLighting()` with this frame's shadow maps (`MShadowInputs`) and the point/spot lights near the item (BVH query). The stage sets `_lit`, `_cameraPos`, `view`, `projection`, `model`.
 - Depth-tested against the prepass depth (`GL_LEQUAL`), **no depth write** by default. Materials with **Write Depth** on write it, so effects in the `RS_PostProcessing` slot (DOF, fog) treat them as surfaces; SSAO never sees them.
 - Blend per material: **Alpha** (`src·a + dst·(1−a)`) or **Additive** (`src·a + dst`). Double-sided materials disable culling.
@@ -324,15 +326,30 @@ At load, `#VERTEX_PASS…` / `#FRAGMENT_PASS…` become CDATA, the base source i
 | Base | Used by | Adds |
 |---|---|---|
 | `shader_base/standard_shader.glsl` | every mesh / sprite / internal fullscreen shader | — |
-| `shader_base/particle_shader.glsl` | particle shaders | Per-instance attributes 3–6, billboarding, `getParticleColor()` — see [Particles](Particles#rendering) |
+| `shader_base/particle_shader.glsl` | particle shaders (`particle.mesl`; required by particle renderer materials) | Per-instance attributes 3–7, alignment, `getParticleColor()` — see [Particles](Particles#rendering) |
 
 In opaque materials the fragment pass returns the **albedo**; `meteorSetEmission(vec3)` writes `BUFFER_EMISSION` (added after lighting, so it isn't shadowed and keeps HDR values for bloom). Transparent shaders light themselves (`meteorSurfaceLighting`) and return the final colour; they add emission to their result.
 
 **Independent shader:** no `base` attribute; provides complete vertex and fragment GLSL.
 
-**Engine include files** (`meteor_assets/shader_utils/*.glsl`): `meteor_vertex_utils`, `meteor_projection_utils`, `meteor_fragment_utils` (outputs, `meteorSetEmission`, `meteorFaceForwardNormal` for double-sided lighting), `meteor_lighting_utils` (`meteorSurfaceLighting`, shadows). `MShaderCompiler::initialiseEngine()` registers them as GL named strings (`#include </meteor_lighting_utils.glsl>`). It reads them from the engine folder, or from the package's core assets in a published game.
+**Engine include files** (`meteor_assets/shader_utils/*.glsl`): `meteor_vertex_utils`, `meteor_projection_utils`, `meteor_fragment_utils` (outputs, `meteorSetEmission`, `meteorFaceForwardNormal` for double-sided lighting), `meteor_lighting_utils` (`meteorSurfaceLighting`, shadows), `meteor_frame_utils` (per-frame globals, below; included by the vertex and fragment utils, so every scene shader has it). `MShaderCompiler::initialiseEngine()` registers them as GL named strings (`#include </meteor_lighting_utils.glsl>`). It reads them from the engine folder, or from the package's core assets in a published game.
 
 **Property types:** `int`, `bool`, `float`, `float2`, `float3`, `float4`, `color`, `tex`/`tex2d`, `mat4`. Properties become uniforms of the same name.
+
+### Shader globals (`meteor_frame_utils.glsl`)
+
+`MShaderGlobals` (`render-pipeline/shader_globals.h`, owned by the application) uploads one std140 uniform block, `MeteorFrameData`, at **binding 4** (`SHADER_GLOBALS_BINDING`; lights use 1–3). The render pipeline binds it before drawing, for the size of the target being drawn. Clocks advance **once per application frame**, however many pipelines (scene view, game view, thumbnails) render in it.
+
+| Function | Value |
+|---|---|
+| `meteorTime()` | Game time in seconds. Stops while the game is paused; in the editor it also runs outside Play, so animated materials move in the scene view |
+| `meteorDeltaTime()` | This frame's game step (0 while paused) |
+| `meteorRealTime()` | Wall-clock seconds since start; never stops |
+| `meteorFrameIndex()` | Frame number (per-frame noise, dithering) |
+| `meteorSinTime()`, `meteorCosTime()` | sin/cos of t/8, t/4, t/2, t (t = game time), computed on the CPU in **double**, so they stay smooth after hours (a shader's `sin` of a large float gets steppy) |
+| `meteorScreenSize()`, `meteorTexelSize()` | Target size in pixels, and its reciprocal |
+| `meteorScrollUV(uv, speed)` | `uv + fract(speed · meteorTime())`: scrolling at `speed` UV/s (only the offset wraps; needs Repeat wrapping) |
+| `meteorScrollUVAt(uv, speed, time)` | The same at a given time, e.g. `meteorRealTime()` to keep moving while paused |
 
 Shaders compile on first use. A hot reload that fails keeps the last good program (old programs are retired, not deleted, because materials may still point at them).
 
@@ -398,7 +415,7 @@ Each sprite builds its **own material instance** from these fields every frame (
 
 ## Particles
 
-Particle emitters draw through instanced render items in the transparent stage. See [Particles](Particles).
+Particle emitters draw through instanced render items in the transparent stage, with a material asset whose shader uses the particle base (default `engine_assets/materials/particles.material`). See [Particles](Particles#renderers).
 
 ## Textures
 

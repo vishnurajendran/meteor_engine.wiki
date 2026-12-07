@@ -94,6 +94,9 @@ Built once per frame per emitter and passed (read-only) to every module:
 | ------------------------------------------- | ------------- | ----------------------------------------------------------------- |
 | `maxParticles`                              | 100           | Pool size                                                         |
 | `autoSimulate`                              | true          | Simulate in `onUpdate`; off = only `simulate(dt)` from a script   |
+| `playOnStart`                               | true          | Start playing when the scene starts                               |
+| `looping`                                   | true          | Off: emit for one cycle of `duration`, then stop by itself        |
+| `duration`                                  | 5             | Seconds per cycle                                                 |
 | `emissionRate`                              | 10            | Particles per second                                              |
 | `emissionShape`                             | Cone          | `EParticleEmitterShape`: Point, Square, Circle, Box, Sphere, Cone |
 | `simulationSpace`                           | Local         | `EParticleSimulationSpace`                                        |
@@ -122,6 +125,10 @@ Shapes are authored around the emitter's local **+Y**; 2D shapes lie in the XZ p
 
 The **Velocity** module's `direction` rotates the whole shape (positions and velocities) in `onSpawn`, so the emission axis isn't fixed to +Y — see [Built-in modules](#built-in-modules).
 
+### Playback
+
+`EParticlePlayState`: **Playing**, **Paused**, **Stopped**. `play()` resumes after a pause, or starts a new cycle from stopped. `pause()` freezes the particles where they are (no ageing, moving or spawning). `stop()` only ends emission: live particles finish their lifetime. Looping emitters emit for as long as they play; with `looping` off an emitter emits for one cycle of `duration` seconds, then stops. In edit mode the inspector's **Playback** row previews it (Play/Resume, Pause, Stop, Restart).
+
 ### Simulation space
 - **Local:** positions are in the emitter's space. Particles move with the emitter. The renderer draws with `model = emitterToWorld`.
 - **Global:** particles are born at the emitter's current world pose and then left behind. The renderer draws with `model = identity`. Changing the space clears the particles (old positions are in the wrong space).
@@ -133,6 +140,8 @@ The **Velocity** module's `direction` rotates the whole shape (positions and vel
 | `simulate(float dt)` | Step manually (Lua-bound) |
 | `emit(int count)` | Burst on top of the rate (Lua-bound) |
 | `clear()` | Kill everything (Lua-bound) |
+| `play()`, `pause()`, `stop()`, `isPlaying()`, `isPaused()`, `isStopped()`, `getPlayState()` | Playback (Lua-bound) |
+| `get/setLooping`, `get/setDuration` | Lua-bound |
 | `getAliveCount()`, `get/setEmissionRate`, `get/setAutoSimulate` | Lua-bound |
 | `attachSimulator<T>()`, `addSimulator(name)`, `removeSimulator(name)`, `getSimulator(name)`, `getSimulators()` | Modules (one per type) |
 | `attachRenderer<T>()`, `setRenderer(name)` (empty = none), `getRenderer()` | Renderer |
@@ -209,17 +218,18 @@ It then appears in the inspector's **Add Module** list. Include `core/utils/fiel
 
 | Field | Meaning |
 |---|---|
-| `texture` | × particle colour. Empty: billboards draw a soft round dot, meshes a flat colour |
-| `blendMode` | 0 Alpha, 1 Additive |
-| `lit` | Receive scene lighting (usually off for effects) |
+| `material` | `TAssetRef<MMaterialAsset>`: the surface — shader, texture, colour, blend mode, lighting. Must use a **particle shader** (its `.mesl` has `base="…particle_shader.glsl"`). Empty: `meteor_assets/engine_assets/materials/particles.material` |
 | `sortByDistance` | Alpha only: sort back to front every frame |
+| `alignment` | `EParticleAlignment`: **View** (sprites face the camera; meshes use the particle rotation), **Velocity** (sprites: up axis along the movement, still turned toward the camera; meshes: +Z along the movement), **ZAxis** (face simulation-space +Z, turned by the particle rotation) |
+
+The default `particles.material` uses `particle.mesl` (unlit, transparent, alpha, double-sided, no depth write) with `_color`, an optional `_albedo` texture, optional emission (`_emissionColor`, `_emissionIntensity`, `_emissionTex`, `_emissionUseParticleColor`), and `_lit` / `_metallic` / `_smoothness` for lit particles. Make your own particle materials by copying it or by creating a material on a shader with the particle base.
 
 Each frame in `submitRenderItem`:
-1. `syncMaterial()` — one `MMaterial` with `particle.mesl`, **always Transparent**, double-sided; sets `_albedo`, `_useAlbedoTex`, `_lit`, `_billboard`.
+1. `syncMaterial()` — resolves the assigned material, or `particles.material` (kept loaded by a handle) when it's empty or **not a particle material** (warned once: a non-particle shader would draw every particle at the emitter). Each renderer owns an `MMaterial` instance that copies the asset's material every frame (`MMaterial::copyFrom` — shader, properties, modes), so material edits show live and emitters can share one `.material`; the renderer then sets `_alignment`.
 2. `syncGeometry()` (subclass) — build or refresh VAOs.
 3. `prepare(particles)`:
    - **Sort** (alpha + `sortByDistance`): squared distance to the first active camera (in simulation space), `std::sort` of an index array, farthest first. Additive skips it (order-independent).
-   - **Pack** into `SParticleInstance` (56 bytes: position, rotation, size, colour) in draw order, computing bounds (padded by the largest particle, transformed to world for Local).
+   - **Pack** into `SParticleInstance` (68 bytes: position, rotation, size, colour, velocity) in draw order, computing bounds (padded by the largest particle, transformed to world for Local).
    - **Upload:** the instance VBO is sized to at least `maxParticles` once, then **orphaned** (`glBufferData(nullptr)`) and refilled with `glBufferSubData` every frame, so the CPU never waits for last frame's draw.
 4. One `SRenderItem` per geometry piece with `instanceCount = alive`, `transform = model`, `castsShadow = false`, `sortOrder = RS_Transparent`.
 
@@ -228,15 +238,15 @@ Each frame in `submitRenderItem`:
 | `Sprite` | `MSpriteParticleRenderer` | Own unit quad (not shared with `MSpriteEntity`: our VAO carries instance attributes). Billboards |
 | `Mesh` | `MMeshParticleRenderer` | `mesh` field (`TAssetRef<MStaticMeshAsset>`): one VAO per sub-mesh reading the mesh's VBO/EBO (`MStaticMesh::getVBO()`), rebuilt when the sub-mesh buffers change (swap or hot reload). Rotated by the particle |
 
-`createInstancedVAO(vbo, ebo)` sets up `SVertex` attributes 0–2 and instance attributes 3–6 (divisor 1).
+`createInstancedVAO(vbo, ebo)` sets up `SVertex` attributes 0–2 and instance attributes 3–7 (divisor 1).
 
 ### Rendering
 
 `particle_shader.glsl` is a shader **base** like `standard_shader.glsl`:
-- Instance attributes: `iParticlePosition` (3), `iParticleRotation` (4, quaternion xyzw), `iParticleSize` (5), `iParticleColor` (6).
-- `_billboard = 1`: the quad's XY faces the camera (camera right/up from the view matrix); only a roll around Z survives from the rotation. `_billboard = 0`: the geometry is rotated by the quaternion.
+- Instance attributes: `iParticlePosition` (3), `iParticleRotation` (4, quaternion xyzw), `iParticleSize` (5), `iParticleColor` (6), velocity (7, for velocity alignment).
+- `_alignment` (set by the renderer from its field) picks how the geometry is turned: camera-facing (0, 1) or by the particle rotation / along +Z (2); see the table above.
 - The colour is converted sRGB → linear per vertex; fragment passes read it with `getParticleColor()`.
-- `particle.mesl`: colour = particle colour × `_color` × texture (or the soft dot), optional lighting through `meteorSurfaceLighting`.
+- `particle.mesl`: colour = particle colour × `_color` × texture (or the soft dot), optional emission, optional lighting through `meteorSurfaceLighting`.
 
 `MTransparentStage` draws it like any transparent item, but with `glDrawElementsInstanced`. Sorting **between** emitters uses each item's bounds; sorting **within** an emitter is the renderer's job.
 
@@ -262,7 +272,7 @@ Unknown module types are skipped with a warning. Missing `<particle_modules>` (o
 
 ## Inspector
 
-`MParticleEmitterInspectorDrawer`: Particle Emitter (alive count, Clear, Burst 10, emission and start values), Shape (only the parameters the shape uses), Renderer (type combo + settings), Modules (enable box, settings, Remove, **Add Module** listing types not yet added). Settings are drawn generically from fields: bool, int (or combo), float (slider if a range is given), SVector3 (or colour), `SCurve`, `SGradient`, texture and mesh asset references.
+`MParticleEmitterInspectorDrawer`: Particle Emitter (alive count, Clear, Burst 10, Playback row with Play/Resume, Pause, Stop, Restart, emission and start values), Shape (only the parameters the shape uses), Renderer (type combo + settings), Modules (enable box, settings, Remove, **Add Module** listing types not yet added). Settings are drawn generically from fields: bool, int (or combo), float (slider if a range is given), SVector3 (or colour), `SCurve`, `SGradient`, material, texture and mesh asset references.
 
 ## Costs
 
@@ -280,11 +290,12 @@ Unknown module types are skipped with a warning. Missing `<particle_modules>` (o
 - Contiguous pool, no per-frame allocation, one virtual call per module per frame.
 - Modules are small, ordered, individually threaded and easy to add (one class + one macro).
 - One instanced draw per emitter; HDR colours bloom.
-- Saved, inspectable, previewable in edit mode.
+- Saved, inspectable, previewable in edit mode (with play / pause / stop).
+- Surfaces are ordinary material assets: shared, hot-reloaded, edited in the material inspector.
 
 **Weaknesses**
 - CPU simulation: fine for thousands of particles, not hundreds of thousands (that needs GPU compute).
 - Always transparent: no shadows, no opaque/cutout particles (the prepass and shadow shaders aren't instance-aware).
-- No bursts/looping/duration, prewarm, random ranges for start values, random start rotation, collisions, sub-emitters or trails yet.
+- No timed bursts, prewarm, random ranges for start values, random start rotation, collisions, sub-emitters or trails yet.
 - One module per type; the emitter's gizmo knows the Velocity module by name.
 - Many small emitters never reach the parallel threshold; parallelising *across* emitters isn't done.

@@ -30,11 +30,12 @@ auto* physics = MEngineSubsystemRegistry::getSubsystem<IPhysicsEngineSubsystem>(
 
 - `registerSubsystem<I, C>(autoInit = true, args...)` returns the existing instance if one is already registered. The instance is stored **before** `init()` runs, so a subsystem can look itself up during init.
 - `getSubsystem<I>()` returns `nullptr` if none — **always check**.
-- `MEngineSubsystemRegistry::cleanup()` (end of `main`) calls `cleanup()` then deletes every subsystem in **reverse registration order**, removing each from the map before deleting it (a lookup during a later cleanup returns `nullptr`, not a dangling pointer). So **register a subsystem after the ones it uses**. `MEngineSubsystemRegistry::init()` registers the memory subsystem itself, first, so it is cleaned up last ([Memory Management](Memory-Management)). Then the applications register: input → asset manager → render pipeline → cameras (`MViewManagement`) → audio → physics → domains → scripting → (editor: simulation manager) → scene manager. The applications still close the scene at the start of their own `cleanup()` as a safety net.
-- The registry does **not** tick anything. `canTick()`/`tick()` exist on the interface, but the applications call physics' `tick` themselves at the fixed rate.
+- `MEngineSubsystemRegistry::cleanup()` (end of `main`) calls `cleanup()` then deletes every subsystem in **reverse registration order**, removing each from the map before deleting it (a lookup during a later cleanup returns `nullptr`, not a dangling pointer). So **register a subsystem after the ones it uses**. `MEngineSubsystemRegistry::init()` registers the logging subsystem first (so it is cleaned up last and records every other cleanup), then the memory subsystem ([Memory Management](Memory-Management)). Then the applications register: input → jobs → asset manager → render pipeline → cameras (`MViewManagement`) → audio → physics → animation → domains → scripting → UI viewports → (editor: simulation manager, editor utility) → scene manager. The applications still close the scene at the start of their own `cleanup()` as a safety net.
+- The registry does **not** tick anything. `canTick()`/`tick()` exist on the interface, but the applications call physics' `tick` themselves at the fixed rate, and the asset manager's `tick` (holders' clock and eviction, [Asset System](Asset-System#reference-counting-and-eviction)) at the start of every frame.
 
 | Interface | Editor | Player |
 |---|---|---|
+| `MLoggingSubsystem` | same (registered by the registry, first; console + log file + `MLogger::onLog`, [Debugging Tools](Debugging-Tools#log-files)) | same |
 | `IMemoryManagementSubsystem` | `MMemoryManagementSubsystem` (registered by the registry) | same |
 | `IInputSubsystem` | `MSfmlInputSubsystem` | same |
 | `MJobSystem` | same (worker threads for `MParallel::forEach`, [Job System](Job-System)) | same |
@@ -49,6 +50,7 @@ auto* physics = MEngineSubsystemRegistry::getSubsystem<IPhysicsEngineSubsystem>(
 | `IScriptingEngineSubsystem` | `MLuaScriptingEngineSubsystem` | same |
 | `MSceneManager` | `MEditorSceneManager` | `MSceneManager` |
 | `MEditorSimulationManagerSubsystem` | editor only | — |
+| `MEditorUtilitySubsystem` | editor only: undo/redo, clipboard, delete ([Editor](Editor-Meteorite#undo-and-redo)) | — |
 
 ### Adding a subsystem
 1. Define `IMySubsystem : public IEngineSubSystem` in core (the interface other code uses).

@@ -7,11 +7,15 @@ Every format Meteor reads or writes. All XML is pugixml. Asset references are `g
 ```xml
 <project formatVersion="1" name="MyGame" id="{guid}" engineVersion="">
   <assetFolders><folder path="assets/"/></assetFolders>
+  <alwaysPackFolders><folder path="assets/resources/"/></alwaysPackFolders>
   <startupScene path="assets/scenes/main.scml"/>
-  <publish version="1.0.0" publisher="" outputDirectory="Builds" maxPakSizeMB="512"/>
+  <publish version="1.0.0" buildNumber="1" publisher="" outputDirectory="Builds" maxPakSizeMB="512"
+           packEverything="false">
+    <scenes><scene path="assets/scenes/main.scml"/></scenes>   <!-- ticked on the Publish window's Scenes page -->
+  </publish>
 </project>
 ```
-Only `name` is required. → [Settings and Project Files](Settings-and-Project-Files)
+Only `name` is required. `alwaysPackFolders` defaults to `assets/resources/` (an empty element means none). Without `<scenes>` (a project never published with the Publish window) every scene counts as ticked. → [Settings and Project Files](Settings-and-Project-Files)
 
 ## Meta (.meta)
 ```xml
@@ -144,6 +148,14 @@ Property `type` uses the shader property type names. Non-texture properties with
 ```
 Paths are accepted when reading and rewritten as GUIDs on save. `.rml` and `.rcss` are RmlUi's own formats; a `.rml` may nest widgets with `<widget src="guid:..." id="name"/>`. → [UI](UI)
 
+## Data table (.csv)
+```text
+Name,Damage,Weight
+Sword,12,3.5
+"Bow, long",8,1.2
+```
+RFC 4180 CSV: header line of column names, then one row per line; the first column is the row key. Quoted fields may hold commas, line breaks and doubled quotes. Written back with CRLF line endings. → [Data Tables](Data-Tables)
+
 ## Lua script (.lua)
 ```lua
 MODULE "game.player"          -- optional, string literal
@@ -164,16 +176,20 @@ All `<root>` documents written by `SerializedClassBase`:
   <physicsTickRate>60</physicsTickRate>
   <maxPhysicsBodies>1024</maxPhysicsBodies><numPhysicsBodyMutexes>0</numPhysicsBodyMutexes>
   <maxPhysicsBodyPairs>1024</maxPhysicsBodyPairs><maxPhysicsContactConstraints>1024</maxPhysicsContactConstraints>
-  <gravity><x>0</x><y>-9.8</y><z>0</z></gravity>
+  <assetEvictionEnabled>true</assetEvictionEnabled><assetEvictionInterval>30</assetEvictionInterval>
+  <assetEvictionIdleTime>60</assetEvictionIdleTime><assetMemoryBudgetMB>4096</assetMemoryBudgetMB>
+  <uiScaleMode>0</uiScaleMode><uiReferenceWidth>1920</uiReferenceWidth><uiReferenceHeight>1080</uiReferenceHeight>
   <!-- editor only: -->
   <editorTheme>me::midnight</editorTheme><lastOpenedScene>assets/scenes/main.scml</lastOpenedScene>
   <lastEdCameraPos>…</lastEdCameraPos><lastEdCameraRot>…</lastEdCameraRot>
 </root>
 ```
+Gravity moved to `PhysicsSettings.xml`; a `<gravity>` left in an older engine settings file is migrated there once.
 
 **PhysicsSettings.xml**
 ```xml
 <root>
+  <gravity>0 -9.8 0</gravity>
   <layerNames><item>Default</item><item>Player</item> … 32 items … </layerNames>
   <collisionMatrix>
     <item>1 1 1 … 32 values …</item>     <!-- row i: does layer i collide with layer N -->
@@ -185,6 +201,14 @@ All `<root>` documents written by `SerializedClassBase`:
 **PlayerSettings.xml**
 ```xml
 <root><resX>1280</resX><resY>720</resY><fps>60</fps><fullscreen>false</fullscreen></root>
+```
+`resX` × `resY` is the published game's **render resolution**: the window opens at that size and resizing it only scales the picture ([Player and Publishing](Player-and-Publishing#render-resolution)).
+
+**EditorThemeColors.xml** (`<engine>/editor_settings/`, editor-wide; Editor Settings → General)
+```xml
+<theme_colors>
+  <color name="WindowBg" value="0.086 0.090 0.098 1.000"/>   <!-- matched by ImGui style colour name -->
+</theme_colors>
 ```
 
 ## Templates (templates.xml)
@@ -213,6 +237,17 @@ DockSpace ID=0xAFC85805 ... ]]></imgui>         <!-- ImGui::SaveIniSettingsToMem
 ```
 Windows not listed start closed; unknown types are ignored. ImGui keys windows by the part after `###`, which is the type name. Locations: `<project>/.engine_data/editor_layouts/` (`_session.layout` + saved layouts; names starting with `_` are hidden from Load Layout) and `<engine>/editor_layouts/default.layout`. → [Editor (Meteorite)](Editor-Meteorite#layouts)
 
+## Reference map (references.map)
+`<project>/.engine_data/references.map` — the editor's asset reference map ([Asset System](Asset-System#reference-map-editor)). Plain text, one line per asset, sorted by GUID:
+```text
+# meteor asset reference map v2
+<guid>\t<stamp>\t<path>\t<guid>,<guid>,...
+```
+The last field lists the GUIDs the asset uses (empty if none). The stamp is a hash of the file's and its `.meta`'s modification time and size; an asset whose stamp changed is rescanned. A different header (an older version) makes the editor rescan every asset once. Derived data: safe to delete.
+
+## Log files
+`<project>/logs/<YYYY-MM-DD_HH-MM-SS>_Editor.log` or `_Player.log` (`<working directory>/logs/` with no project open). One file per run, written by the logging subsystem ([Debugging Tools](Debugging-Tools#log-files)).
+
 ## Published game (.manifest and .pak)
 Binary. Full layout in [Player and Publishing](Player-and-Publishing#the-package-format).
 
@@ -227,3 +262,5 @@ Binary. Full layout in [Player and Publishing](Player-and-Publishing#the-package
 | `.engine_data/editor_layouts/<name>.layout` | Saved editor layouts | Optional |
 | `imgui.ini` | Legacy editor layout: still seeded by the project manager, no longer read | No |
 | `<output>/.publish_staging/` | Publisher's temporary folder (removed when done) | No |
+| `.engine_data/references.map` | Asset reference map | No (rebuilt on demand) |
+| `logs/*.log` | Editor / player log files | No |

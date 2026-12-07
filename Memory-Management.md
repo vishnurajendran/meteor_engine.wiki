@@ -96,7 +96,7 @@ Regions are never reallocated; the pool grows by adding regions. Raw `T*` pointe
 >
 > No other translation unit may define a global `operator new`/`delete`.
 
-Not counted anywhere: GPU driver memory (textures, buffers, shaders), code that calls `malloc` directly (Lua, stb_image, miniaudio, assimp's DLL), thread stacks and heap overhead. That's why the Memory window doesn't add up to Task Manager, especially in the editor, which imports every asset at startup. A built game is much smaller (about 80 MB for the sandbox) because the player lazy-loads.
+Not counted anywhere: GPU driver memory (textures, buffers, shaders), code that calls `malloc` directly (Lua, stb_image, miniaudio, assimp's DLL), thread stacks and heap overhead. That's why the Memory window doesn't add up to Task Manager. Asset data is the biggest share of what isn't counted: textures and meshes now load on first use and are unloaded again when nothing has used them for a while — that is the asset system's job, not the allocator's ([Asset System: reference counting and eviction](Asset-System#reference-counting-and-eviction)).
 
 ### Jolt
 `MJoltPhysicsEngine::init()` calls `MJoltMemoryTracker::install()` instead of `JPH::RegisterDefaultAllocator()`. The hooks forward to the platform heap with a small size header and count bytes atomically. They are installed once per process and never removed, so every Jolt block is freed by the code that allocated it. The engine registers `"Jolt Physics"` as an external reporter and unregisters it in `cleanup()`.

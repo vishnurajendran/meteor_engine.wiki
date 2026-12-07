@@ -20,6 +20,7 @@
 - [Job System](Job-System)
 - [Scene and Entities](Scene-and-Entities)
 - [Asset System](Asset-System)
+- [Data Tables](Data-Tables)
 - [Rendering](Rendering)
 - [Animation](Animation)
 - [Particles](Particles)

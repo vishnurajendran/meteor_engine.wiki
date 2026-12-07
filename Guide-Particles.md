@@ -18,6 +18,9 @@ The light-blue wireframe in the Scene view shows the emission shape and an arrow
 | Setting | Meaning |
 |---|---|
 | Particles | Alive / pool size, with **Clear** and **Burst 10** buttons for testing |
+| Playback | **Play / Pause / Stop / Restart** to preview in the editor. Stop ends emission; live particles finish their lifetime |
+| Play On Start | Start playing when the scene starts (off: a script calls `play()`) |
+| Looping, Duration | Looping emitters run for as long as they play; with Looping off the emitter runs for one **Duration** (seconds), then stops |
 | Auto Simulate | Off = only moves when a script calls `simulate(dt)` |
 | Max Particles | The pool. Memory is reserved for this many; new particles are dropped while it's full |
 | Emission Rate | New particles per second |
@@ -73,20 +76,27 @@ Curves also have **Min / Max** to change the graph's vertical range (e.g. negati
 | None | Nothing (simulation only) | — |
 
 Shared settings:
-- **Texture** — multiplied with the particle colour. Without one, sprites are soft round dots.
-- **Blend Mode** — **Alpha** for smoke and dust; **Additive** for fire, sparks and magic (brightens, never darkens, needs no sorting).
-- **Lit** — receive scene lighting. Usually off for glowing effects, on for dust and debris.
+- **Material** — how particles look: a material asset whose shader is a **particle shader**. Empty uses the engine's `particles.material`. To make your own, duplicate that material (or create one on `particle.mesl`) and set, in the material inspector:
+  - **Texture** (`_albedo`, with *Use Albedo Tex*) — multiplied with the particle colour. Without one, sprites are soft round dots.
+  - **Blend mode** — **Alpha** for smoke and dust; **Additive** for fire, sparks and magic (brightens, never darkens, needs no sorting).
+  - **Emission** — glow, optionally tinted by the particle colour.
+  - **Lit** — receive scene lighting. Usually off for glowing effects, on for dust and debris.
+  
+  A material whose shader isn't a particle shader is ignored with a warning (it would draw every particle at the emitter). Emitters can share one material; edits show immediately.
 - **Sort By Distance** — alpha only; keeps near particles drawn over far ones. Costs CPU; turn off for faint effects where it doesn't show.
+- **Alignment** — **View** (face the camera), **Velocity** (stretch along the direction of travel — sparks, rain), **Z Axis** (face the emitter's +Z — ground decals, shockwave rings).
 
 Particles are always see-through: they don't cast shadows. Colours above 1 (e.g. bright additive sparks) glow with **Bloom** from the Post Process Stack ([Materials and Shaders Guide](Guide-Materials-and-Shaders#post-processing)).
 
 ## Recipes
 
-**Fire** — Cone (angle 10), rate 40, lifetime 1, speed 1.5, size 0.4. Modules: Velocity, Noise (strength 1), Size Over Lifetime (1 → 0), Color Over Lifetime (yellow → orange → dark red, alpha to 0). Renderer: Sprite, Additive.
+**Fire** — Cone (angle 10), rate 40, lifetime 1, speed 1.5, size 0.4. Modules: Velocity, Noise (strength 1), Size Over Lifetime (1 → 0), Color Over Lifetime (yellow → orange → dark red, alpha to 0). Renderer: Sprite, with an additive particle material.
 
-**Smoke trail** — Simulation Space Global, Circle, rate 20, lifetime 3, speed 0.5, size 0.6. Modules: Velocity (drag 0.5), Noise, Size Over Lifetime (0.5 → 2), Color Over Lifetime (grey, alpha 0.5 → 0). Renderer: Sprite, Alpha, soft smoke texture.
+**Smoke trail** — Simulation Space Global, Circle, rate 20, lifetime 3, speed 0.5, size 0.6. Modules: Velocity (drag 0.5), Noise, Size Over Lifetime (0.5 → 2), Color Over Lifetime (grey, alpha 0.5 → 0). Renderer: Sprite, with an alpha particle material using a soft smoke texture.
 
-**Debris burst** — Sphere, rate 0, script calls `emit(30)`. Modules: Velocity, Gravity, Rotation Over Lifetime (X/Y/Z 180). Renderer: Mesh (a small rock), Lit.
+**Debris burst** — Sphere, rate 0, Looping off, script calls `emit(30)`. Modules: Velocity, Gravity, Rotation Over Lifetime (X/Y/Z 180). Renderer: Mesh (a small rock), with a lit particle material.
+
+**One-shot explosion** — Looping off, Duration 0.3, Play On Start off; the script calls `play()` when something blows up.
 
 ## From a script
 
@@ -107,7 +117,7 @@ local Burst = CLASS("Burst", Behaviour) {
 return Burst
 ```
 
-Available: `simulate(dt)`, `emit(count)`, `clear()`, `getAliveCount()`, `getEmissionRate()` / `setEmissionRate(rate)`, `getAutoSimulate()` / `setAutoSimulate(on)`.
+Available: `play()`, `pause()`, `stop()`, `isPlaying()` / `isPaused()` / `isStopped()`, `getLooping()` / `setLooping(on)`, `getDuration()` / `setDuration(seconds)`, `simulate(dt)`, `emit(count)`, `clear()`, `getAliveCount()`, `getEmissionRate()` / `setEmissionRate(rate)`, `getAutoSimulate()` / `setAutoSimulate(on)`.
 
 ## Performance tips
 - **Max Particles** costs memory even when unused (about 160 bytes per particle). Keep it close to `rate × lifetime`.

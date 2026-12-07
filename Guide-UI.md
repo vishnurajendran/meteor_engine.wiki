@@ -98,6 +98,10 @@ end,
 
 Press **Play**. The HUD appears over the game in the Scene view.
 
+## Scaling to the screen
+
+Write sizes in `dp` (as above) and pick how they scale in **Edit → Project Settings → UI**: the **reference resolution** you designed at, and a **scale mode** — *Constant Pixel Size* (no scaling), *Match Width*, *Match Height*, *Shrink* (the layout always fits) or *Expand* (fills the screen, may overflow). The page shows what `1dp` becomes at common screen sizes, and changes apply to the running game immediately. `px` values never scale. Details: [UI](UI#scaling-and-reference-resolution).
+
 ## Mouse, cursor and UI clicks
 
 - The UI gets input first. Use `SInput.isUIConsumingMouse()` so clicking a button doesn't also fire your weapon, and `SInput.isUIConsumingKeyboard()` while a text field has focus.

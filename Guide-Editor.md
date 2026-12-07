@@ -30,6 +30,8 @@ MyGame/
 | **Assets** | Files in your project (plus engine assets) |
 | **Console** | Logs, warnings and errors (click one to see where it came from) |
 | **Memory** | What the engine is using: object pool, C++ heap, physics, and live objects per type (Window → Debug → Memory) |
+| **References** | A graph of what the selected asset uses and what uses it (Window → References) |
+| **Table Editor** | Edits `.csv` data tables as a spreadsheet ([Data Tables](Data-Tables)) |
 
 Panels dock and can be rearranged. Close one with its **×**; bring it back from the **Window** menu (a check mark shows which are open).
 
@@ -46,9 +48,10 @@ Panels dock and can be rearranged. Close one with its **×**; bring it back from
 | Hold **middle mouse** + move | Pan |
 | **Mouse wheel** | Change fly speed |
 | **F** | Focus the selected entity |
+| **Q** / **W** / **E** (not flying) | Move / Rotate / Scale tool |
 | **Left click** | Select the entity whose centre is nearest the cursor |
 
-Scene-view navigation is disabled during Play.
+Scene-view navigation is disabled during Play, and gizmos hide until you stop (the eye button brings them back).
 
 The toolbar at the top of the Scene view switches **Move / Rotate / Scale**, **Local / World** space, shows or hides gizmos, and has a buffer view dropdown (Final, Scene (HDR), Opaque, Lighting, Depth, Light Mask, Normals, Surface, Emission). During Play it also has a **UI Debugger** toggle. See [Debugging Tools](Debugging-Tools).
 
@@ -78,8 +81,10 @@ You can also **drag an asset into the Scene view or Hierarchy**: a mesh becomes 
 
 ### Arrange them
 - Drag entities in the Hierarchy to **parent** them (children follow their parent) or to reorder.
-- Right-click an entity: **Enable/Disable**, **Rename**, **Duplicate** (`Ctrl+D`), **Paste**, **Add** a child, **Create Empty Child**, **Delete**.
-- **Edit → Cut / Copy / Paste** (`Ctrl+X / C / V`) move entities around — even between two open editors, since copies go through the system clipboard. A cut entity is only removed once you paste it.
+- Right-click an entity: **Enable/Disable**, **Rename**, **Duplicate** (`Ctrl+D`), **Paste**, **Paste As Child**, **Add** a child, **Create Empty Child**, **Delete**.
+- **Edit → Cut / Copy / Paste** (`Ctrl+X / C / V`) move entities around. A cut entity is dimmed and only removed once you paste it.
+- **Delete** (`Del`) removes the selected entity and its children.
+- **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) work for everything you do to the scene: inspector edits, gizmo drags, adding, deleting, pasting, reparenting, renaming. The Edit menu shows what the next undo will do. The history is cleared when you open another scene or enter or leave Play, and edits made during Play aren't recorded.
 - Search the hierarchy with the box at the top.
 
 > **Combining behaviours**
@@ -102,11 +107,13 @@ Select an entity and use the **Inspector**: name, enabled, transform (position, 
 
 ## 5. Assets
 
-- **Import:** copy files into your project's `assets/` folder (Assets panel → right-click → **Show in File Explorer**). The editor picks them up within about a second. Supported: `.glb`/`.gltf`/`.obj`/`.fbx` meshes (click a mesh to set its import **Scale Factor** and **Pivot**, then **Save & Reimport**), `.png`/`.jpg` textures, `.wav`/`.mp3`/`.flac` audio, `.lua` scripts, `.txt`.
-- **Create:** Assets panel → right-click → **Create** → Shader (Lit, Unlit Color, Toon), Material, Skybox, Lua Script, or **New Folder**.
-- **Open:** double-click. Scripts open in VS Code; other files open with their default program.
+- **Import:** copy files into your project's `assets/` folder (Assets panel → right-click → **Show in File Explorer**). The editor picks them up within about a second. Supported: `.glb`/`.gltf`/`.obj`/`.fbx` meshes (click a mesh to set its import **Scale Factor** and **Pivot**, then **Save & Reimport**), `.png`/`.jpg` textures, `.wav`/`.mp3`/`.flac` audio, `.lua` scripts, `.csv` data tables, `.txt`.
+- **Create:** Assets panel → right-click → **Create** → Shader (Lit, Unlit Color, Toon), Material, Skybox, Lua Script, Data → Data Table, or **New Folder**.
+- **Open:** double-click. Scripts open in VS Code, `.csv` tables in the Table Editor; other files open with their default program.
+- **References:** right-click → **Show References** opens the References window on that asset: what it uses, what uses it, and any references to assets that no longer exist (red). Deleting an asset that others still use lists them in the confirmation dialog first.
 - **Inspect:** single-click to see import settings (textures), a preview (audio), or editable properties (materials).
 - **Edit outside the editor:** save the file and it reloads automatically (shaders, textures, scripts, materials…).
+- **Memory:** textures and meshes load the first time something uses them, and ones nothing has used for a while are unloaded again, so big projects open fast. Tuning: Project Settings → Engine → `asset…` settings ([Asset System](Asset-System#reference-counting-and-eviction)).
 
 > **Keep the `.meta` files**
 >
@@ -133,15 +140,12 @@ The root's name, position, rotation, scale and enabled flag are per instance; ev
 
 ## 8. Settings
 
-There is no settings window yet. These are edited in XML, with the editor closed:
-
-| What | File |
+| Window | Pages |
 |---|---|
-| Physics tick rate, gravity, body limits, rendering options | `.engine_data/settings/EditorSettings.xml` |
-| Physics layer names and which layers collide | `.engine_data/settings/PhysicsSettings.xml` |
-| Startup scene, publish defaults | `MyGame.mtproj` |
+| **Edit → Project Settings…** | **Physics** (gravity, layer names, which layers collide — applies immediately), **UI** (how game UI scales with the screen), **Engine** (window, shadows, physics limits, asset memory), **Product** (game name, version, company, output folder) |
+| **File → Editor Settings…** | **General** (editor theme colours, applied on the next start), **About** |
 
-Details: [Settings and Project Files](Settings-and-Project-Files).
+Each page has **Save** and **Revert**; a `*` marks unsaved edits, and pages that need a restart say so. The files behind them: [Settings and Project Files](Settings-and-Project-Files).
 
 ## 9. Shortcuts
 
@@ -150,11 +154,12 @@ Details: [Settings and Project Files](Settings-and-Project-Files).
 | `Ctrl+N` | New scene |
 | `Ctrl+O` | Open scene |
 | `Ctrl+S` | Save scene |
+| `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 | `Ctrl+D` | Duplicate selection |
 | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Cut / copy / paste entities |
+| `Del` | Delete selection |
+| `Q` / `W` / `E` (Scene view) | Move / rotate / scale tool |
 | `F` (Scene view) | Focus selection |
-
-Deleting is done from the Hierarchy's right-click menu; the Delete key isn't bound yet.
 
 ## Next
 - Make things move: [Scripting Guide](Guide-Scripting)

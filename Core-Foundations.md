@@ -107,7 +107,7 @@ Used for: `MLogger::onLog`, `MSceneManager::onSceneLoaded`, `MWindow::onResized`
 MLOG("message");  MWARN("message");  MERROR("message");  MVERBOSE("message");
 ```
 
-The macros capture file/line/function. Messages go to spdlog (console) and to `MLogger::onLog()` subscribers (the editor console). Errors also capture a stack trace. **Subscribers are not thread-safe** — don't log from worker threads ([Architecture Overview](Architecture-Overview#threading-model)).
+The macros capture file/line/function. `MLogger` is a thin front: once the **logging subsystem** (`MLoggingSubsystem`, `src/core/engine/logging/`) is running it writes every message to the console (spdlog), to a per-run log file in `<project>/logs/` and to `MLogger::onLog()` subscribers (the editor console). Messages logged before the subsystem exists are kept and written to the top of the file; after it is gone they only reach the console ([Debugging Tools](Debugging-Tools#log-files)). Errors also capture a stack trace. **Subscribers are called on whichever thread logged and are not thread-safe** — don't log from worker threads ([Architecture Overview](Architecture-Overview#threading-model)).
 
 ## Paths
 

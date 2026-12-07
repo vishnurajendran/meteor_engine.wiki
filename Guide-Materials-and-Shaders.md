@@ -88,6 +88,31 @@ Assets → **Create → Shader → Lit / Unlit Color / Toon**. A shader is XML w
 - For **transparent** materials the shader lights itself: copy `transparent.mesl`, which calls `meteorSurfaceLighting(...)` and returns the final colour with alpha.
 - Save the file and every material using it updates immediately. If the shader fails to compile, the error goes to the Console and the last working version stays in use.
 
+### Time and animation
+
+Every shader can read the engine's clock and screen size without declaring anything:
+
+| Function | Gives |
+|---|---|
+| `meteorTime()` | Game time in seconds. Freezes when the game is paused; runs in the editor too, so you see the animation without pressing Play |
+| `meteorDeltaTime()` | Time since last frame (0 while paused) |
+| `meteorRealTime()` | Seconds since start; keeps running while paused |
+| `meteorFrameIndex()` | Frame number |
+| `meteorSinTime()` / `meteorCosTime()` | `vec4` of sin/cos of time/8, time/4, time/2, time. Use these for loops (`meteorSinTime().w` instead of `sin(meteorTime())`): they stay smooth however long the game runs |
+| `meteorScreenSize()` / `meteorTexelSize()` | Size of the image being drawn, in pixels, and 1 / that |
+| `meteorScrollUV(uv, speed)` | Scrolling UVs — conveyor belts, flowing water, lava. The texture needs **Repeat** wrapping |
+| `meteorScrollUVAt(uv, speed, time)` | The same with your own clock |
+
+```glsl
+vec4 meteorFragmentPass(vec3 position, vec3 normal, vec2 uv)
+{
+    vec2 flow = meteorScrollUV(uv, vec2(0.0, 0.25));            // a quarter of the texture per second
+    float pulse = 0.5 + 0.5 * meteorSinTime().w;                 // 0..1, once per 2π seconds
+    meteorSetEmission(_glow.rgb * pulse);
+    return texture(_albedo, flow) * _color;
+}
+```
+
 > **What you can't do (yet)**
 >
 > Custom lighting models: opaque lighting happens in one shared pass that only knows metallic and smoothness (Blinn-Phong, not PBR). There's no tonemapping either, so very bright values clip to white.
@@ -122,7 +147,7 @@ Up to **32** point/spot lights light the scene at once (the ones nearest the cam
 Each effect has an enable box; right-click or **Remove** to delete it. Settings save with the scene. Disabling the entity turns post-processing off.
 
 ## Particles
-**Add → Effects → Particle Emitter**. See [Particles Guide](Guide-Particles).
+**Add → Effects → Particle Emitter**. Particles are drawn with a **particle material** — a material on `particle.mesl` (or another shader with the particle base). See [Particles Guide](Guide-Particles#renderers).
 
 ## Skies
 - **Procedural Skybox**: Add → Sky → Procedural Skybox. Set sun elevation/azimuth, day-night cycle speed, sun size, atmosphere thickness, tint, ground colour, exposure. Put the directional and ambient lights under it and it drives them.

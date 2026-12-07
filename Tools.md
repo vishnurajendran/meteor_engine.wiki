@@ -5,14 +5,14 @@ Both tools are C# projects under `src/tools/`, built and run by CMake.
 
 ## Lua binding generator
 
-`src/tools/lua_binding_generator/` — produces `MeteorBindingGenerator.exe` (.NET 8, self-contained win-x64 publish, includes libclang via CppAst/ClangSharp).
+`src/tools/lua_binding_generator/` — produces `MeteorBindingGenerator.exe` (.NET 10, self-contained win-x64 publish, includes libclang via CppAst/ClangSharp).
 
 **Inputs:** every `src/**/*.h`, the stub headers in `stubs/`.
-**Outputs** (`cmake-build-*/generated/bindings/`): one `<Type>.binding.h` per bound class/struct/enum, `binding_registry.generated.h`, `meteor_api.lua`.
+**Outputs** (`cmake-build-*/generated/bindings/`): one `<Type>.binding.h` per bound class/struct/enum, `binding_shard_<n>.generated.cpp` (the bindings split over `--shard-count` files, compiled in parallel — see [Build System](Build-System#code-generation)), `binding_registry.generated.h`, `meteor_api.lua`. Files whose content didn't change are left untouched, so their dependents don't recompile.
 
 | Source file | Role |
 |---|---|
-| `Program.cs` | CLI: `--source-dir`, `--output-dir`, `--stub-dir`; runs the passes |
+| `Program.cs` | CLI: `--source-dir`, `--output-dir`, `--stub-dir`, `--shard-count`; runs the passes |
 | `AnnotationScanner.cs` | Pass 1: text scan for `SCRIPT_BIND_*` annotations, declarations, parents, enums |
 | `AstTypeResolver.cs` | Pass 2: parse headers with libclang against the stubs to resolve exact types |
 | `BindingValidator.cs` | Rejects invalid bindings (e.g. a ref prop to an unbound type) → non-zero exit stops the build |
@@ -26,11 +26,11 @@ Annotation reference and limitations: [Scripting](Scripting#exposing-c-to-lua).
 
 > **Debugging the generator**
 >
-> Run the published exe by hand with the same three arguments (see `cmake/LuaBindingGenerator.cmake`) to see its full output. Failures are usually a new `#include` that doesn't resolve against `stubs/`.
+> Run the published exe by hand with the same arguments (see `cmake/LuaBindingGenerator.cmake`) to see its full output. Failures are usually a new `#include` that doesn't resolve against `stubs/`.
 
 ## Project launcher
 
-`src/tools/launcher/MeteorLauncher/` — WPF (.NET 9), Windows only, published as a single `MeteorLauncher.exe` into `bin/` (`cmake/MeteorLauncher.cmake`).
+`src/tools/launcher/MeteorLauncher/` — WPF (.NET 10), Windows only, published as a single `MeteorLauncher.exe` into `bin/` (`cmake/MeteorLauncher.cmake`).
 
 | File | Role |
 |---|---|

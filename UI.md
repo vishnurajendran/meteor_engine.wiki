@@ -174,6 +174,22 @@ Use `guid:` references so moves and renames keep working; the structure inspecto
 - **Fonts:** every font asset in the project is registered with RmlUi by its family name. The engine's Open Sans (`meteor_assets/engine_assets/fonts/open-sans/`) is registered as **"Meteor Sans"**, the default and fallback face. Font import settings (`.meta` → `<fontImport>`): `familyOverride` (empty = the file's own family) and `fallback` (use for glyphs other fonts lack). A changed family applies to running UI from the next Play.
 - **Textures** used by UI get `ETextureType::UI`: alpha is premultiplied at import and the texture stays as sRGB-encoded RGBA8, matching how RmlUi blends onto the final image.
 
+## Scaling and reference resolution
+
+`MViewport::computeDpRatio`, engine settings `uiScaleMode`, `uiReferenceWidth`, `uiReferenceHeight` — edited in **Project Settings → UI**.
+
+UI is designed at a **reference resolution** (default 1920×1080). Values written in `dp` are multiplied by RmlUi's density-independent pixel ratio; values in `px` never scale. The ratio comes from the viewport's pixel size and the scale mode:
+
+| `EUIScaleMode` | `1dp` = |
+|---|---|
+| `ConstantPixelSize` (0, default) | 1 pixel at every resolution |
+| `MatchWidth` (1) | screen width / reference width |
+| `MatchHeight` (2) | screen height / reference height |
+| `Shrink` (3) | the smaller of the two — the whole reference layout always fits |
+| `Expand` (4) | the larger of the two — the layout fills the screen and may overflow |
+
+`MViewport::setSize` re-applies the ratio every frame, so edits on the settings page show in the running game straight away. The page previews `1dp` at common screen sizes. In the player the viewport is the game's fixed **render resolution**, not the window ([Player and Publishing](Player-and-Publishing#render-resolution)), so the UI scales with the picture when the window is resized.
+
 ## The frame
 
 `MViewportSubsystem` is registered by both applications. Like animation, it doesn't tick itself:
